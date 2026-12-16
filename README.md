@@ -1,17 +1,29 @@
 # Once Upon a Frame
 
-An unofficial, fan-made 3D gallery of 26 Disney and Pixar films, from *Snow White and the Seven Dwarfs* (1937) to *Encanto* (2021). You fly through the films in release order. Each one is a glass postcard showing the film's poster, and every postcard turns over.
+An unofficial concept for an interactive gallery of 66 Disney and Pixar films, from *Snow White and the Seven Dwarfs* (1937) to *Zootopia 2* (2025). You fly through the films in release order. Each one is a glass postcard showing the film's poster, and every postcard turns over, takes a message and can be downloaded.
 
-> Unofficial fan project. Not affiliated with, endorsed by or sponsored by The Walt Disney Company or Pixar. Film titles, posters and characters belong to their owners. Poster images are loaded from Wikipedia at runtime and are not stored in this repository. Notes and descriptions are fan-written.
+The site includes a proposal page (`#/proposal`) that pitches the idea to The Walt Disney Company.
+
+> Unofficial concept. Not affiliated with, endorsed by or sponsored by The Walt Disney Company or Pixar. Film titles, posters and characters belong to their owners. Poster images are loaded from Wikipedia at runtime and are not stored in this repository. Notes and descriptions are fan-written.
 
 ## What's in it
 
-- **Intro:** pixie-dust particles gather into a wishing-star emblem while the posters load, then burst when you enter.
+- **Intro:** pixie-dust particles gather into a wishing-star emblem while the first posters load, then burst when you enter.
 - **Hero:** a 3D chrome ring and gold star with bloom. Scrolling flies the camera through the ring.
 - **The collection:** one card per film. The card in focus swings to the centre and dissolves in with a glowing edge, glitches on arrival, and sets off its own particles: snow for *Frozen*, lanterns for *Tangled*, balloons for *Up*, bubbles for *The Little Mermaid* and so on.
 - **Postcards:** click the card (or "Turn the postcard") to fly it forward and flip it. Each back is drawn live: airmail border in the film's colours, a stamp with a period-appropriate value, a postmark, and a handwritten note "from" a place in the film. Drag to turn it.
+- **Write your own:** add a To, a message and a From to any postcard. The 3D card redraws as you type, and Download / Share produce a PNG of the poster and the back side by side.
+- **Index:** every film as a poster grid, with search (title, year, director, place), studio and era filters, favourites, stamped films and "Surprise me". Press `/` to open it.
+- **Passport:** stay on a film for a moment to collect its stamp. Stamps are grouped by era, with milestones along the way.
+- **Favourites and sharing:** a heart on each film, and a share button that uses the system share sheet or copies a link.
+- **Tour mode:** the gallery plays by itself, opening a postcard every few films. Any key or tap stops it. Made for demos, kiosks and screens.
+- **Links:** the address follows the view, so any film can be shared: `#/film/<id>`, `#/index`, `#/passport`, `#/proposal`, `#/tour`, `#/wishes`.
 - **The stage:** a mirrored floor, columns of light and fireworks wherever you click.
-- **Navigation:** scroll, swipe, arrow keys, an era menu, a clickable year timeline and a Films/About pill. There's also a custom cursor with a stardust trail, optional synthesized sound (no audio files), and layouts for both desktop and phone.
+- **Navigation:** scroll, swipe, arrow keys, an era menu, a year timeline with decade marks, and a top bar with Films / Wishes, Index, Passport, Proposal and sound. There's also a custom cursor with a stardust trail, optional synthesized sound (no audio files), and layouts for both desktop and phone.
+
+Favourites, stamps and written postcards are kept in the visitor's own browser (`localStorage`). Nothing is sent anywhere.
+
+Posters stream in as you approach them, and only the postcard backs near the current film are kept in memory, so the gallery stays light as it grows.
 
 Built with [three.js](https://threejs.org) and [Vite](https://vite.dev). Post-processing is bloom plus a lens pass (chromatic aberration and warp that grow with scroll speed, grain and vignette).
 
@@ -23,15 +35,29 @@ npm run dev       # local dev server
 npm run build     # static build in dist/
 ```
 
-## Poster data
+## Adding a film
 
-`src/data/posters.json` holds the Wikipedia image URL for each film. To refresh it:
+1. Add an entry to `FILMS` in `src/data/films.js`, in release order.
+2. Run `npm run posters` to look up its poster on Wikipedia (only films without a poster are looked up):
 
 ```bash
 NODE_USE_ENV_PROXY=1 npm run posters   # the env var is only needed behind a proxy
 ```
 
-If a poster fails to load, the card shows painted fallback art in the film's colours and retries once.
+The page's counts (films, eras, years) come from the data, so they update on their own. If a poster fails to load, the card shows painted fallback art in the film's colours and retries once.
+
+## The proposal page
+
+Edit `src/config.js` to put your name on the proposal and add a contact button:
+
+```js
+export const PITCH = {
+  creator: 'Your Studio',
+  email: 'hello@yourstudio.com',
+};
+```
+
+With `email` empty, the "Request a walkthrough" button stays hidden.
 
 ## Deploy on Render
 

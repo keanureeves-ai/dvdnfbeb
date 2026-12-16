@@ -4,6 +4,9 @@ import { NOISE, clamp, damp, lerp, smooth, easeInOut } from './glsl.js';
 import { FxParticles } from './particles.js';
 import { drawPostcardBack, drawFallbackPoster } from '../textures/postcard.js';
 
+const MAX_INFLIGHT = 4;
+const BACK_KEEP = 3; // postcard backs further than this from the active film are freed
+
 export const CARD_W = 1.8;
 export const CARD_H = 2.7;
 export const SPACING = 3.4;
@@ -106,9 +109,14 @@ export class Deck {
     this.hits = [];
     this.fog = new THREE.Color('#0b0c2a');
     this.detail = { index: -1, t: 0, open: false, rotY: Math.PI, rotYTarget: Math.PI, rotX: 0, rotXTarget: 0 };
-
-    const loader = new THREE.TextureLoader(manager);
-    loader.setCrossOrigin('anonymous');
+    this.posters = posters;
+    this.custom = {};
+    this.fontsReady = false;
+    this.inflight = 0;
+    // Posters stream in near the current film; the first few go through the
+    // loading manager so the intro waits for them.
+    this.loader = new THREE.TextureLoader().setCrossOrigin('anonymous');
+    this.managedLoader = new THREE.TextureLoader(manager).setCrossOrigin('anonymous');
     const frameGeo = new RoundedBoxGeometry(CARD_W + 0.12, CARD_H + 0.12, 0.05, 3, 0.05);
     const planeGeo = new THREE.PlaneGeometry(CARD_W, CARD_H, 24, 36);
     const backGeo = new THREE.PlaneGeometry(CARD_W, CARD_H, 1, 1);
@@ -149,27 +157,6 @@ export class Deck {
       };
       const frontMat = new THREE.ShaderMaterial({ uniforms: frontU, vertexShader: posterVert, fragmentShader: posterFrag });
       const backMat = new THREE.ShaderMaterial({ uniforms: backU, vertexShader: posterVert, fragmentShader: posterFrag });
-
-      const poster = posters[film.id];
-      const setFallback = () => {
-        const tex = new THREE.CanvasTexture(drawFallbackPoster(film));
-        tex.colorSpace = THREE.SRGBColorSpace;
-        frontU.uMap.value = tex;
-        frontU.uImgAspect.value = 600 / 900;
-      };
-      const onPoster = (tex) => {
-        tex.colorSpace = THREE.SRGBColorSpace;
-        tex.anisotropy = 4;
-        frontU.uMap.value = tex;
-        frontU.uImgAspect.value = tex.image.width / tex.image.height;
-      };
-      if (poster) {
-        // Show painted fallback art right away if the image fails, then try once more.
-        loader.load(poster.src, onPoster, undefined, () => {
-          setFallback();
-          setTimeout(() => new THREE.TextureLoader().setCrossOrigin('anonymous').load(poster.src, onPoster), 2500 + i * 150);
-        });
-      } else setFallback();
 
       const front = new THREE.Mesh(planeGeo, frontMat);
       front.position.z = 0.027;
@@ -217,6 +204,7 @@ export class Deck {
         roll: (Math.cos(i * 4.1414) * 0.5 + 0.5) * 0.12 - 0.06,
         reveal: 0, focus: 0, hover: 0, hoverTarget: 0, glitch: 0, backReady: false,
         mouse: new THREE.Vector2(0.5, 0.5),
+        posterState: 'idle', posterImage: null, fallback: null, backTex: null, backKey: null,
       };
       front.userData.card = card;
       back.userData.card = card;
@@ -225,15 +213,126 @@ export class Deck {
     });
   }
 
-  // Postcard backs need the fonts, so they are drawn after fonts load.
-  drawBacks() {
-    for (const c of this.cards) {
-      const tex = new THREE.CanvasTexture(drawPostcardBack(c.film));
-      tex.colorSpace = THREE.SRGBColorSpace;
-      tex.anisotropy = 4;
-      c.backU.uMap.value = tex;
-      c.backReady = true;
+  // ---- Posters ----
+  setFallback(c) {
+    if (c.fallback) return;
+    const tex = new THREE.CanvasTexture(drawFallbackPoster(c.film));
+    tex.colorSpace = THREE.SRGBColorSpace;
+    c.fallback = tex;
+    c.frontU.uMap.value = tex;
+    c.frontU.uImgAspect.value = 600 / 900;
+  }
+
+  applyPoster(c, tex) {
+    tex.colorSpace = THREE.SRGBColorSpace;
+    tex.anisotropy = 4;
+    c.frontU.uMap.value = tex;
+    c.frontU.uImgAspect.value = tex.image.width / tex.image.height;
+    c.posterImage = tex.image;
+    c.posterState = 'ready';
+    if (c.fallback) { c.fallback.dispose(); c.fallback = null; }
+  }
+
+  loadPoster(i, managed = false) {
+    const c = this.cards[i];
+    if (!c || c.posterState !== 'idle') return;
+    const p = this.posters[c.film.id];
+    if (!p) { this.setFallback(c); c.posterState = 'failed'; return; }
+    c.posterState = 'loading';
+    this.inflight++;
+    // A slow image should not leave a hole in the gallery: paint the fallback
+    // art after a while and swap the poster in if it arrives.
+    const slow = setTimeout(() => this.setFallback(c), 9000);
+    const settle = () => { this.inflight--; clearTimeout(slow); };
+    (managed ? this.managedLoader : this.loader).load(
+      p.src,
+      (tex) => { settle(); this.applyPoster(c, tex); },
+      undefined,
+      () => {
+        settle();
+        this.setFallback(c);
+        c.posterState = 'retrying';
+        setTimeout(() => this.loader.load(p.src, (tex) => this.applyPoster(c, tex), undefined, () => { c.posterState = 'failed'; }), 3000);
+      },
+    );
+  }
+
+  // Request posters around where the view is heading, nearest first.
+  streamPosters(target, current, speed) {
+    const order = [0, 1, -1, 2, 3, -2, 4, 5];
+    const want = (center, ks) => {
+      for (const k of ks) {
+        if (this.inflight >= MAX_INFLIGHT) return;
+        const i = Math.round(center) + k;
+        if (i >= 0 && i < this.cards.length) this.loadPoster(i);
+      }
+    };
+    want(target, order);
+    if (Math.abs(speed) < 2) want(current, order.slice(0, 4));
+  }
+
+  posterFor(i) {
+    const c = this.cards[i];
+    if (c.posterImage) return c.posterImage;
+    return drawFallbackPoster(c.film);
+  }
+
+  // ---- Postcard backs ----
+  // Backs are 1024x1536 canvases, so only the ones near the active film are kept.
+  drawBack(c) {
+    const custom = this.custom[c.film.id] || null;
+    const key = JSON.stringify(custom);
+    if (c.backTex && c.backKey === key) return;
+    const canvas = drawPostcardBack(c.film, custom, c.backTex ? c.backTex.image : undefined);
+    if (c.backTex) c.backTex.needsUpdate = true;
+    else {
+      c.backTex = new THREE.CanvasTexture(canvas);
+      c.backTex.colorSpace = THREE.SRGBColorSpace;
+      c.backTex.anisotropy = 4;
     }
+    c.backKey = key;
+    c.backU.uMap.value = c.backTex;
+    c.backReady = true;
+  }
+
+  freeBack(c) {
+    if (!c.backTex) return;
+    c.backTex.dispose();
+    c.backTex = null;
+    c.backKey = null;
+    c.backU.uMap.value = null;
+    c.backReady = false;
+  }
+
+  ensureBack(i) {
+    if (this.fontsReady && this.cards[i]) this.drawBack(this.cards[i]);
+  }
+
+  backFor(i) {
+    this.ensureBack(i);
+    return this.cards[i].backTex.image;
+  }
+
+  // Call every frame; draws at most one back per call, and only when settled.
+  streamBacks(active, settled) {
+    if (!this.fontsReady || active < 0) return;
+    for (const c of this.cards) {
+      if (c.backTex && Math.abs(c.i - active) > BACK_KEEP && c.i !== this.detail.index) this.freeBack(c);
+    }
+    if (!settled) return;
+    for (const k of [0, 1, -1]) {
+      const c = this.cards[active + k];
+      if (!c) continue;
+      const key = JSON.stringify(this.custom[c.film.id] || null);
+      if (!c.backTex || c.backKey !== key) { this.drawBack(c); return; }
+    }
+  }
+
+  setCustom(i, custom) {
+    const c = this.cards[i];
+    if (custom) this.custom[c.film.id] = custom;
+    else delete this.custom[c.film.id];
+    if (this.fontsReady) this.drawBack(c);
   }
 
   glitch(i) {

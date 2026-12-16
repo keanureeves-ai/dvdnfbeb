@@ -4,13 +4,27 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>Once Upon a Frame: an unofficial Disney film postcard gallery</title>
-    <meta name="description" content="An unofficial, fan-made 3D flight through 26 Disney and Pixar films and their posters, from Snow White (1937) to Encanto (2021). Every poster turns over into a postcard." />
+    <meta name="description" content="An unofficial concept: a 3D flight through 66 Disney and Pixar films, from Snow White (1937) to Zootopia 2 (2025). Every poster turns over into a postcard you can write on, keep and share." />
     <meta name="theme-color" content="#0b0c2a" />
     <meta property="og:title" content="Once Upon a Frame" />
-    <meta property="og:description" content="An unofficial, fan-made 3D gallery of Disney and Pixar films as postcards." />
+    <meta property="og:description" content="An unofficial concept: a century of Disney and Pixar animation as postcards you can fly through, turn over and write on." />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
   </head>
   <body>
+    <svg width="0" height="0" style="position: absolute" aria-hidden="true">
+      <symbol id="i-star" viewBox="0 0 12 12"><path d="M6 0 Q6.8 5.2 12 6 Q6.8 6.8 6 12 Q5.2 6.8 0 6 Q5.2 5.2 6 0Z" /></symbol>
+      <symbol id="i-grid" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.6"><rect x="4" y="4" width="6.5" height="6.5" rx="1.5" /><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5" /><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5" /><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5" /></g></symbol>
+      <symbol id="i-stamp" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.6"><path d="M5 4h14v16H5z" stroke-dasharray="2 1.6" /><path d="M12 8.2 Q12.5 11.5 15.8 12 Q12.5 12.5 12 15.8 Q11.5 12.5 8.2 12 Q11.5 11.5 12 8.2Z" fill="currentColor" stroke="none" /></g></symbol>
+      <symbol id="i-doc" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M6 3.5h8l4 4v13H6z" /><path d="M14 3.5v4h4M9 12h6M9 15.5h6" /></g></symbol>
+      <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.3a4.3 4.3 0 0 1 7.5 2.5C19.5 15.4 12 20 12 20Z" /></symbol>
+      <symbol id="i-share" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V4M8 7.5 12 3.5l4 4" /><path d="M7 11H5.5v9h13v-9H17" /></g></symbol>
+      <symbol id="i-download" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M8 11l4 4 4-4" /><path d="M5 19.5h14" /></g></symbol>
+      <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" /></symbol>
+      <symbol id="i-search" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6" /><path d="m15 15 5 5" /></g></symbol>
+      <symbol id="i-dice" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.6"><rect x="4" y="4" width="16" height="16" rx="4" /></g><g fill="currentColor"><circle cx="9" cy="9" r="1.4" /><circle cx="15" cy="15" r="1.4" /><circle cx="15" cy="9" r="1.4" /><circle cx="9" cy="15" r="1.4" /></g></symbol>
+      <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor" /></symbol>
+    </svg>
+
     <canvas id="gl" aria-hidden="true"></canvas>
 
     <div id="loader" class="loader">
@@ -19,32 +33,41 @@
         <button id="enter" class="btn btn-primary" disabled>Enter with sound</button>
         <button id="enter-quiet" class="btn-text" disabled>Enter without sound</button>
       </div>
-      <p class="loader-note">An unofficial fan project, not affiliated with Disney.</p>
+      <p class="loader-note">An unofficial concept, not affiliated with Disney.</p>
     </div>
 
     <header class="topbar">
-      <a class="brand" href="#top" id="brand" aria-label="Once Upon a Frame, back to the beginning">
+      <a class="brand" href="#" id="brand" aria-label="Once Upon a Frame, back to the beginning">
         <svg viewBox="0 0 40 40" aria-hidden="true">
           <circle cx="20" cy="20" r="16.5" fill="none" stroke="currentColor" stroke-width="1.4" />
           <path d="M20 8 Q21.6 18.4 32 20 Q21.6 21.6 20 32 Q18.4 21.6 8 20 Q18.4 18.4 20 8Z" fill="#f7d98b" />
         </svg>
         <span class="brand-text">
           <span class="brand-name">Once Upon a Frame</span>
-          <span class="brand-sub">Unofficial fan gallery</span>
+          <span class="brand-sub">Unofficial concept</span>
         </span>
       </a>
-      <nav class="pill" aria-label="Main">
-        <button data-go="films">Films</button>
-        <span class="pill-line" aria-hidden="true"><svg viewBox="0 0 12 12"><path d="M6 0 Q6.8 5.2 12 6 Q6.8 6.8 6 12 Q5.2 6.8 0 6 Q5.2 5.2 6 0Z" /></svg></span>
-        <button data-go="about">About</button>
-        <button id="sound" class="sound" aria-pressed="false" aria-label="Sound"><i></i><i></i><i></i><i></i></button>
-      </nav>
+      <div class="nav">
+        <nav class="pill" aria-label="Journey">
+          <button data-go="films">Films</button>
+          <span class="pill-line" aria-hidden="true"><svg><use href="#i-star" /></svg></span>
+          <button data-go="about">Wishes</button>
+        </nav>
+        <button id="open-index" class="tool" data-sheet="index" aria-label="Index of all films"><svg aria-hidden="true"><use href="#i-grid" /></svg><span class="tool-text">Index</span></button>
+        <button id="open-passport" class="tool" data-sheet="passport" aria-label="Passport"><svg aria-hidden="true"><use href="#i-stamp" /></svg><span id="passport-count" class="badge">0</span></button>
+        <button id="open-proposal" class="tool tool-accent" data-sheet="proposal" aria-label="The proposal"><svg aria-hidden="true"><use href="#i-doc" /></svg><span class="tool-text">Proposal</span></button>
+        <button id="sound" class="tool sound" aria-pressed="false" aria-label="Sound"><i></i><i></i><i></i><i></i></button>
+      </div>
     </header>
 
     <section id="hero" class="panel hero" aria-label="Introduction">
       <h1 class="hero-title"><span class="line"><span>Once upon</span></span><span class="line"><span>a frame</span></span></h1>
-      <p class="hero-copy">A fan-made flight through a century of Disney and Pixar animation. Twenty-six films, each one a postcard you can turn over.</p>
-      <button class="scroll-cue" data-go="films"><span class="cue-line" aria-hidden="true"></span>Scroll to fly in</button>
+      <p class="hero-copy">A century of Disney and Pixar animation, reimagined as a place you can fly through. <span data-stat="words">Sixty-six</span> films, each one a postcard you can turn over, write on and keep.</p>
+      <div class="hero-actions">
+        <button class="scroll-cue" data-go="films"><span class="cue-line" aria-hidden="true"></span>Scroll to fly in</button>
+        <button class="btn-text" data-act="tour">Start the tour</button>
+        <button class="btn-text" data-sheet="proposal">Read the proposal</button>
+      </div>
     </section>
 
     <section id="collection" class="panel collection" aria-label="Films">
@@ -53,41 +76,219 @@
         <ul id="era-list"></ul>
       </div>
       <article class="film">
-        <p class="film-count"><span id="film-num">1</span> of <span id="film-total">26</span></p>
+        <p class="film-count"><span id="film-num">1</span> of <span id="film-total">66</span><span class="dot" aria-hidden="true">·</span><span id="film-era"></span><span id="film-stamp" class="film-stamp" hidden><svg aria-hidden="true"><use href="#i-stamp" /></svg>Stamp collected</span></p>
         <h2 id="film-title" class="film-title"></h2>
         <p id="film-meta" class="film-meta"></p>
         <p id="film-logline" class="film-logline"></p>
         <div class="film-actions">
           <button id="turn" class="btn btn-primary">Turn the postcard</button>
-          <a id="wiki" class="btn-text" target="_blank" rel="noopener">Read on Wikipedia</a>
+          <button id="fav" class="icon-btn" aria-pressed="false" aria-label="Add to favourites"><svg aria-hidden="true"><use href="#i-heart" /></svg></button>
+          <button id="share" class="icon-btn" aria-label="Share this film"><svg aria-hidden="true"><use href="#i-share" /></svg></button>
+          <a id="wiki" class="btn-text" target="_blank" rel="noopener">Wikipedia</a>
         </div>
       </article>
       <nav class="timeline" aria-label="Films by year"><ol id="timeline"></ol></nav>
-      <p class="hint">Scroll, swipe or use the arrow keys</p>
+      <p class="hint">Scroll, swipe or use the arrow keys. Press / to search.</p>
     </section>
 
     <section id="detail" class="panel detail" aria-label="Postcard">
-      <div class="detail-copy">
+      <div id="detail-read" class="detail-copy">
         <p class="detail-from">Greetings from</p>
         <h2 id="detail-place" class="detail-place"></h2>
         <p id="detail-film" class="detail-film"></p>
         <div class="film-actions">
           <button id="flip" class="btn btn-primary">Show the poster</button>
-          <button id="close" class="btn-text">Back to the collection</button>
+          <button id="write" class="btn btn-ghost">Write your own</button>
+          <button id="save" class="icon-btn" aria-label="Download this postcard"><svg aria-hidden="true"><use href="#i-download" /></svg></button>
         </div>
+        <button id="close" class="btn-text detail-back">Back to the collection</button>
       </div>
+      <form id="writer" class="detail-copy writer" hidden>
+        <p class="detail-from">Write your own postcard</p>
+        <p id="writer-film" class="detail-film"></p>
+        <label class="field"><span>To</span><input id="w-to" name="to" maxlength="28" autocomplete="off" placeholder="Someone you miss" /></label>
+        <label class="field"><span>Message <small id="w-count">0 / 170</small></span><textarea id="w-note" name="note" maxlength="170" rows="4" placeholder="A few lines from the world of the film"></textarea></label>
+        <label class="field"><span>From</span><input id="w-from" name="from" maxlength="28" autocomplete="off" placeholder="Your name" /></label>
+        <div class="film-actions">
+          <button type="button" id="w-download" class="btn btn-primary"><svg aria-hidden="true"><use href="#i-download" /></svg>Download</button>
+          <button type="button" id="w-share" class="btn btn-ghost"><svg aria-hidden="true"><use href="#i-share" /></svg>Share</button>
+        </div>
+        <div class="writer-foot">
+          <button type="submit" id="w-done" class="btn-text">Done</button>
+          <button type="button" id="w-reset" class="btn-text">Clear</button>
+          <p class="writer-note">Your words stay on this device.</p>
+        </div>
+      </form>
       <p class="hint">Drag to turn the card. Press Esc to close.</p>
     </section>
 
-    <section id="finale" class="panel finale" aria-label="About">
+    <section id="finale" class="panel finale" aria-label="Wishes">
       <div class="finale-copy">
         <h2 class="finale-title">Every story starts with a wish</h2>
         <p class="finale-text">Click anywhere on the stage to launch one.</p>
-        <button id="restart" class="btn-text">Back to the beginning</button>
+        <div class="film-actions">
+          <button class="btn btn-primary" data-sheet="proposal">Read the proposal</button>
+          <button class="btn-text" data-act="tour">Start the tour</button>
+          <button id="restart" class="btn-text">Back to the beginning</button>
+        </div>
       </div>
-      <p class="disclaimer">Once Upon a Frame is an unofficial fan project. It is not affiliated with, endorsed by or sponsored by The Walt Disney Company or Pixar. Film titles, posters and characters belong to their owners. Poster images load from Wikipedia; the notes and descriptions are fan-written.</p>
+      <p class="disclaimer">Once Upon a Frame is an unofficial concept. It is not affiliated with, endorsed by or sponsored by The Walt Disney Company or Pixar. Film titles, posters and characters belong to their owners. Poster images load from Wikipedia; the notes and descriptions are fan-written.</p>
     </section>
 
+    <!-- Index -->
+    <section id="index" class="sheet" role="dialog" aria-modal="true" aria-labelledby="index-title" hidden>
+      <div class="sheet-inner">
+        <header class="sheet-head">
+          <p class="kicker">Index</p>
+          <button class="sheet-close" data-close aria-label="Close the index"><svg aria-hidden="true"><use href="#i-close" /></svg></button>
+        </header>
+        <h2 id="index-title" class="sheet-title">Every film in the gallery</h2>
+        <div class="index-tools">
+          <label class="search">
+            <svg aria-hidden="true"><use href="#i-search" /></svg>
+            <span class="sr-only">Search films</span>
+            <input id="index-q" type="search" placeholder="Search by title, year, director or place" autocomplete="off" />
+          </label>
+          <button id="surprise-index" class="chip chip-solid"><svg aria-hidden="true"><use href="#i-dice" /></svg>Surprise me</button>
+        </div>
+        <div class="chips" role="group" aria-label="Show">
+          <button class="chip" data-show="all" aria-pressed="true">All</button>
+          <button class="chip" data-show="disney" aria-pressed="false">Disney</button>
+          <button class="chip" data-show="pixar" aria-pressed="false">Pixar</button>
+          <button class="chip" data-show="fav" aria-pressed="false"><svg aria-hidden="true"><use href="#i-heart" /></svg>Favourites</button>
+          <button class="chip" data-show="stamped" aria-pressed="false"><svg aria-hidden="true"><use href="#i-stamp" /></svg>Stamped</button>
+        </div>
+        <div id="index-eras" class="chips chips-eras" role="group" aria-label="Era"></div>
+        <p id="index-count" class="index-count" aria-live="polite"></p>
+        <ul id="index-grid" class="index-grid"></ul>
+        <p id="index-empty" class="index-empty" hidden>Nothing matches yet. Try another word or filter.</p>
+      </div>
+    </section>
+
+    <!-- Passport -->
+    <section id="passport" class="sheet" role="dialog" aria-modal="true" aria-labelledby="passport-title" hidden>
+      <div class="sheet-inner">
+        <header class="sheet-head">
+          <p class="kicker">Passport</p>
+          <button class="sheet-close" data-close aria-label="Close the passport"><svg aria-hidden="true"><use href="#i-close" /></svg></button>
+        </header>
+        <h2 id="passport-title" class="sheet-title">Stamps collected</h2>
+        <p class="sheet-sub"><b id="passport-n">0</b> of <span data-stat="films">66</span>. Stay on a film for a moment to collect its stamp.</p>
+        <div class="progress" aria-hidden="true"><span id="passport-bar"></span></div>
+        <div id="passport-eras" class="passport-eras"></div>
+        <footer class="sheet-foot">
+          <button id="passport-reset" class="btn-text">Start a new passport</button>
+        </footer>
+      </div>
+    </section>
+
+    <!-- Proposal -->
+    <section id="proposal" class="sheet sheet-proposal" role="dialog" aria-modal="true" aria-labelledby="proposal-title" hidden>
+      <div class="sheet-inner">
+        <header class="sheet-head">
+          <p class="kicker">A proposal for The Walt Disney Company</p>
+          <button class="sheet-close" data-close aria-label="Close the proposal"><svg aria-hidden="true"><use href="#i-close" /></svg></button>
+        </header>
+        <div class="pp-hero">
+          <h2 id="proposal-title" class="pp-title">Once Upon a Frame</h2>
+          <p class="pp-lede">An interactive gallery that turns a century of Disney and Pixar animation into postcards you can fly through, turn over, write on and keep.</p>
+          <p id="pp-by" class="pp-by" hidden></p>
+        </div>
+        <div class="marquee" aria-hidden="true"><div id="marquee-track" class="marquee-track"></div></div>
+        <ul class="pp-stats">
+          <li><b data-stat="films">66</b><span>films</span></li>
+          <li><b data-stat="eras">7</b><span>eras</span></li>
+          <li><b data-stat="years">88</b><span>years of animation</span></li>
+          <li><b>0</b><span>apps to install</span></li>
+        </ul>
+
+        <section class="pp-section">
+          <p class="pp-num">01</p>
+          <div>
+            <h3>The idea</h3>
+            <p>Disney’s film posters are some of the best-loved artwork in the world, yet online they mostly sit in grids of thumbnails. Once Upon a Frame turns the catalogue into a place you visit. You fly down a corridor of films in release order. Each poster forms out of stardust and turns over into a postcard from the world of its story, stamped and postmarked with its year.</p>
+            <p>It is made for the moment someone thinks “I loved that one” and wants to show someone else.</p>
+          </div>
+        </section>
+
+        <section class="pp-section">
+          <p class="pp-num">02</p>
+          <div>
+            <h3>What a visitor can do</h3>
+            <ul class="pp-grid">
+              <li><h4>Fly through the films</h4><p>Scroll, swipe or use the keys to travel from <span data-stat="first">Snow White</span> to <span data-stat="last">Zootopia 2</span>. Every film has its own colours, particles and sound.</p></li>
+              <li><h4>Turn the postcard</h4><p>Every poster flips over into a handwritten postcard with a stamp, a postmark and an address.</p></li>
+              <li><h4>Write their own</h4><p>Visitors write a message on any postcard, then download it or share it as an image.</p></li>
+              <li><h4>Fill a passport</h4><p>Staying on a film collects its stamp. Complete an era, then all of them.</p></li>
+              <li><h4>Find any film</h4><p>Search by title, year, director or place, filter by studio and era, and keep favourites.</p></li>
+              <li><h4>Make a wish</h4><p>At the end of the journey, every click on the stage launches a firework.</p></li>
+            </ul>
+          </div>
+        </section>
+
+        <section class="pp-section">
+          <p class="pp-num">03</p>
+          <div>
+            <h3>Where it could live</h3>
+            <ul class="pp-cards">
+              <li><h4>Disney+</h4><p>A companion to the catalogue. Each card could open its film, and every new release gets a card on launch day.</p></li>
+              <li><h4>Anniversaries and D23</h4><p>A ready-made retrospective for studio anniversaries, fan events and the run-up to a new film.</p></li>
+              <li><h4>Parks and stores</h4><p>Tour mode plays the gallery by itself on queue screens and in-store displays.</p></li>
+              <li><h4>shopDisney</h4><p>Personalised postcards and posters, printed and shipped from the card a fan just wrote.</p></li>
+              <li><h4>Archives and classrooms</h4><p>An era-by-era history of animation that runs on any school laptop.</p></li>
+            </ul>
+          </div>
+        </section>
+
+        <section class="pp-section">
+          <p class="pp-num">04</p>
+          <div>
+            <h3>Why it works</h3>
+            <ul class="pp-list">
+              <li><b>Nothing to install.</b> It is a web page: one link works on phones, tablets and desktops.</li>
+              <li><b>Easy to grow.</b> Each film is one entry in a data file. Adding a new release takes minutes.</li>
+              <li><b>Light.</b> Under 200 KB of code, compressed. Posters load only as you approach them.</li>
+              <li><b>Personal without accounts.</b> Favourites, stamps and postcards stay on the visitor’s own device. Nothing is collected.</li>
+              <li><b>Accessible.</b> Keyboard controls, screen reader announcements and a reduced-motion mode.</li>
+            </ul>
+          </div>
+        </section>
+
+        <section class="pp-section">
+          <p class="pp-num">05</p>
+          <div>
+            <h3>With Disney, next</h3>
+            <ol class="pp-roadmap">
+              <li><span>Phase one</span><h4>Licensed art</h4><p>Official high-resolution key art and logos, brand and legal review, and translations.</p></li>
+              <li><span>Phase two</span><h4>Sound and motion</h4><p>Short clips and music cues on each card, and postcards written in the characters’ own voices.</p></li>
+              <li><span>Phase three</span><h4>Send and keep</h4><p>Postcards sent with their own link, a passport that follows you between devices, AR postcards and printed keepsakes.</p></li>
+            </ol>
+          </div>
+        </section>
+
+        <section class="pp-section pp-try">
+          <p class="pp-num">06</p>
+          <div>
+            <h3>See it for yourself</h3>
+            <div class="film-actions">
+              <button class="btn btn-primary" data-act="tour"><svg aria-hidden="true"><use href="#i-play" /></svg>Start the tour</button>
+              <button class="btn btn-ghost" data-act="write">Write a postcard</button>
+              <button class="btn btn-ghost" data-sheet="index">Open the index</button>
+              <a id="pp-contact" class="btn btn-ghost" hidden>Request a walkthrough</a>
+            </div>
+          </div>
+        </section>
+
+        <p class="pp-disclaimer">This is an unsolicited concept by an independent creator. It is not affiliated with, endorsed by or sponsored by The Walt Disney Company or Pixar. Film titles, posters and characters belong to their owners. Posters here load from Wikipedia for demonstration only, and the notes and descriptions are fan-written.</p>
+      </div>
+    </section>
+
+    <div id="tourbar" class="tourbar" hidden>
+      <span class="tour-dot" aria-hidden="true"></span>
+      <span>Tour mode</span>
+      <button id="tour-stop" class="btn-text">Stop</button>
+    </div>
+    <p id="toast" class="toast" role="status" aria-live="polite"></p>
     <p id="live" class="sr-only" aria-live="polite"></p>
     <noscript><p class="noscript">This gallery needs JavaScript and WebGL to run.</p></noscript>
     <script type="module" src="/src/main.js"></script>

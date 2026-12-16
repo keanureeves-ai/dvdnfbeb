@@ -8,24 +8,45 @@ import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { FILMS, ERAS } from './data/films.js';
 import posters from './data/posters.json';
+import { PITCH } from './config.js';
 import { Deck, cardZ } from './gl/cards.js';
 import { Emblem, IntroSwarm } from './gl/emblem.js';
 import { Nebula, Starfield } from './gl/sky.js';
 import { Stage } from './gl/stage.js';
 import { Post } from './gl/post.js';
 import { clamp, lerp, easeInOut, easeOut, damp } from './gl/glsl.js';
+import { composePostcard } from './textures/postcard.js';
 import { Scroll } from './ui/scroll.js';
 import { Sound } from './ui/audio.js';
 import { Cursor } from './ui/cursor.js';
+import { store } from './ui/store.js';
+import { toast } from './ui/toast.js';
 
 const N = FILMS.length;
 const MAX = N + 1; // 0 hero, 1..N films, N+1 stage
 const $ = (s) => document.querySelector(s);
+const $$ = (s) => [...document.querySelectorAll(s)];
 const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const finePointer = window.matchMedia('(pointer: fine)').matches;
 const isMobile = () => window.innerWidth <= 760;
+const STUDIO_SHORT = { disney: 'Disney Animation', pixar: 'Pixar' };
+const ERA_NAME = Object.fromEntries(ERAS.map((e) => [e.id, e.name]));
+const BASE_TITLE = document.title;
+
+// ---------- Hash routes: #/film/<id>, #/index, #/passport, #/proposal, #/tour, #/wishes ----------
+function parseHash(h) {
+  const m = /^#\/(film|index|passport|proposal|tour|wishes)(?:\/([\w-]+))?\/?$/.exec(h || '');
+  if (!m) return { kind: null };
+  if (m[1] === 'film') {
+    const film = FILMS.findIndex((f) => f.id === m[2]);
+    return film >= 0 ? { kind: 'film', film } : { kind: null };
+  }
+  return { kind: m[1] };
+}
+const startRoute = parseHash(location.hash);
 
 // ---------- WebGL setup ----------
-let canvas = $('#gl');
+const canvas = $('#gl');
 let renderer;
 try {
   renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' });
@@ -50,7 +71,7 @@ scene.add(keyLight);
 
 const manager = new THREE.LoadingManager();
 const nebula = new Nebula();
-const stars = new Starfield({ zFrom: 30, zTo: cardZ(N - 1) - 70, count: mobile ? 2400 : 4400, pixelRatio: PR });
+const stars = new Starfield({ zFrom: 30, zTo: cardZ(N - 1) - 70, count: mobile ? 3800 : 7000, pixelRatio: PR });
 const emblem = new Emblem({ envMap, pixelRatio: PR });
 const swarm = new IntroSwarm({ count: mobile ? 2800 : 4400, pixelRatio: PR });
 const deck = new Deck({ films: FILMS, posters, manager, envMap, pixelRatio: PR, mobile });
@@ -59,6 +80,16 @@ const stage = new Stage({ z: STAGE_Z, envMap, pixelRatio: PR, mobile });
 scene.add(nebula.mesh, stars.points, emblem.group, swarm.points, deck.group, stage.group);
 const post = new Post(renderer, scene, camera, { mobile });
 post.setSize(window.innerWidth, window.innerHeight);
+
+// The intro waits for the first posters (and a linked film's) only; the rest stream in.
+const startFilm = startRoute.kind === 'film' ? startRoute.film : 0;
+for (const i of new Set([0, 1, 2, startFilm - 1, startFilm, startFilm + 1])) {
+  if (i >= 0 && i < N) deck.loadPoster(i, true);
+}
+FILMS.forEach((f) => {
+  const c = store.card(f.id);
+  if (c) deck.custom[f.id] = c;
+});
 
 const scroll = new Scroll(MAX);
 const sound = new Sound();
@@ -81,8 +112,8 @@ function computeLayout() {
     focusX: m ? 0 : clamp(halfW * 0.16, 0.4, 1.3),
     focusY: m ? halfH * 0.33 : 0,
     sideX: m ? 2.4 : Math.max(2.8, halfW * 0.92),
-    detailDist: m ? 7.6 : 4.4,
-    detailY: m ? 0.8 : 0,
+    detailDist: m ? 8.6 : 5.0,
+    detailY: m ? 1.3 : -0.06,
     detailScale: 1,
     heroZ,
     heroX: m ? 0 : -heroHalfW * 0.36,
@@ -91,6 +122,8 @@ function computeLayout() {
     finaleY: m ? 1.9 : 0.9,
     finaleTilt: m ? 0.15 : 0.55,
   };
+  layout.detailY0 = layout.detailY;
+  layout.detailDist0 = layout.detailDist;
   stage.group.position.x = layout.stageX;
   emblem.group.scale.setScalar(m ? 0.72 : 1);
   swarm.points.scale.setScalar(m ? 0.72 : 1);
@@ -115,48 +148,94 @@ const ui = {
   finale: $('#finale'),
   title: $('#film-title'),
   num: $('#film-num'),
+  era: $('#film-era'),
+  stamp: $('#film-stamp'),
   meta: $('#film-meta'),
   logline: $('#film-logline'),
   wiki: $('#wiki'),
+  fav: $('#fav'),
   timeline: $('#timeline'),
   eras: $('#era-list'),
+  read: $('#detail-read'),
   place: $('#detail-place'),
   detailFilm: $('#detail-film'),
   flip: $('#flip'),
+  write: $('#write'),
+  writer: $('#writer'),
+  writerFilm: $('#writer-film'),
+  wTo: $('#w-to'),
+  wNote: $('#w-note'),
+  wFrom: $('#w-from'),
+  wCount: $('#w-count'),
   live: $('#live'),
   sound: $('#sound'),
   pill: $('.pill'),
   pct: $('#loader-pct'),
+  passportBtn: $('#open-passport'),
+  passportCount: $('#passport-count'),
+  tourbar: $('#tourbar'),
 };
 const pillButtons = [...ui.pill.querySelectorAll('[data-go]')];
 const filmColors = FILMS.map((f) => new THREE.Color(f.palette[0]));
-$('#film-total').textContent = N;
+const filmStyle = (f) => `--c0:${f.palette[0]};--c1:${f.palette[1]};--c2:${f.palette[2] || f.palette[0]}`;
 if (window.matchMedia('(pointer: coarse)').matches) $('#detail .hint').textContent = 'Drag to turn the card.';
 
-const starSvg = '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M6 0 Q6.8 5.2 12 6 Q6.8 6.8 6 12 Q5.2 6.8 0 6 Q5.2 5.2 6 0Z"/></svg>';
+// Numbers on the page come from the data, so they stay right as films are added.
+const ONES = ['', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen'];
+const TENS = ['', '', 'twenty', 'thirty', 'forty', 'fifty', 'sixty', 'seventy', 'eighty', 'ninety'];
+function words(n) {
+  const w = n < 20 ? ONES[n] : TENS[Math.floor(n / 10)] + (n % 10 ? `-${ONES[n % 10]}` : '');
+  return w.charAt(0).toUpperCase() + w.slice(1);
+}
+const filmName = (f) => f.short || f.title;
+const STATS = {
+  films: N,
+  eras: ERAS.length,
+  years: FILMS[N - 1].year - FILMS[0].year,
+  words: words(N),
+  first: `${filmName(FILMS[0])} (${FILMS[0].year})`,
+  last: `${filmName(FILMS[N - 1])} (${FILMS[N - 1].year})`,
+};
+$$('[data-stat]').forEach((el) => {
+  if (STATS[el.dataset.stat] != null) el.textContent = STATS[el.dataset.stat];
+});
+$('#film-total').textContent = N;
+
+// Era list, with a random pick at the end
 ERAS.forEach((era) => {
   const li = document.createElement('li');
   const b = document.createElement('button');
   b.dataset.era = era.id;
-  b.innerHTML = `${starSvg}<span>${era.name}</span><small>${era.range}</small>`;
-  b.addEventListener('click', () => {
-    const first = FILMS.findIndex((f) => f.era === era.id);
-    scroll.goTo(first + 1);
-  });
+  b.innerHTML = `<svg aria-hidden="true"><use href="#i-star"/></svg><span>${era.name}</span><small>${era.range}</small>`;
+  b.addEventListener('click', () => scroll.goTo(FILMS.findIndex((f) => f.era === era.id) + 1));
   li.appendChild(b);
   ui.eras.appendChild(li);
 });
+{
+  const li = document.createElement('li');
+  const b = document.createElement('button');
+  b.className = 'era-surprise';
+  b.innerHTML = '<svg aria-hidden="true"><use href="#i-dice"/></svg><span>Surprise me</span>';
+  b.addEventListener('click', () => surprise());
+  li.appendChild(b);
+  ui.eras.appendChild(li);
+}
+
+// Timeline: one tick per film, longer at each new decade
+ui.timeline.style.setProperty('--n', N);
 FILMS.forEach((f, i) => {
   const li = document.createElement('li');
   const b = document.createElement('button');
   b.setAttribute('aria-label', `${f.title}, ${f.year}`);
+  b.tabIndex = -1;
+  if (i === 0 || Math.floor(f.year / 10) !== Math.floor(FILMS[i - 1].year / 10)) b.classList.add('decade');
   b.innerHTML = `<span class="yr">${f.year}</span><span class="tick"></span>`;
   b.addEventListener('click', () => scroll.goTo(i + 1));
   li.appendChild(b);
   ui.timeline.appendChild(li);
 });
 const tlButtons = [...ui.timeline.querySelectorAll('button')];
-const eraButtons = [...ui.eras.querySelectorAll('button')];
+const eraButtons = [...ui.eras.querySelectorAll('button[data-era]')];
 
 const GLYPHS = '✦✧⋆+*·°abcdefghijklmnopqrstuvwxyz';
 function scramble(el, text, dur = 650) {
@@ -178,47 +257,104 @@ function scramble(el, text, dur = 650) {
 }
 
 let active = -1;
+let lastChime = 0;
 function setActive(i) {
   if (i === active) return;
   const prev = active;
   active = i;
   const f = FILMS[i];
   ui.num.textContent = i + 1;
+  ui.era.textContent = ERA_NAME[f.era];
   ui.title.setAttribute('aria-label', f.title);
   scramble(ui.title, f.title);
   ui.title.classList.remove('is-glitch');
   void ui.title.offsetWidth;
   ui.title.classList.add('is-glitch');
-  ui.meta.textContent = `${f.year}, directed by ${f.directors}`;
+  ui.meta.textContent = `${f.year} · ${STUDIO_SHORT[f.studio]} · Directed by ${f.directors}`;
   ui.logline.textContent = f.logline;
   const p = posters[f.id];
   ui.wiki.href = p ? p.page : `https://en.wikipedia.org/wiki/${encodeURIComponent(f.wiki.replace(/ /g, '_'))}`;
   tlButtons.forEach((b, k) => {
-    b.classList.toggle('is-current', k === i);
-    if (k === i) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current');
+    const on = k === i;
+    b.classList.toggle('is-current', on);
+    b.tabIndex = on ? 0 : -1;
+    if (on) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current');
   });
   eraButtons.forEach((b) => b.classList.toggle('is-current', b.dataset.era === f.era));
+  updateFav();
+  ui.stamp.hidden = !store.hasStamp(f.id);
   document.documentElement.style.setProperty('--accent', f.palette[0]);
   nebula.tint(f.palette[0], f.palette[2] || f.palette[1]);
   ui.live.textContent = `${f.title}, ${f.year}`;
+  document.title = `${f.title} · Once Upon a Frame`;
   if (prev !== -1) {
     deck.glitch(i);
-    sound.chime(i);
+    // Long flights pass many films; chime only for the ones you stop near.
+    const now = performance.now();
+    if (Math.abs(scroll.velocity) < 3 || now - lastChime > 260) {
+      lastChime = now;
+      sound.chime(i);
+    }
   }
 }
 
 function setPanel(el, on) {
   el.classList.toggle('is-on', on);
-  el.toggleAttribute('inert', !on);
+  el.toggleAttribute('inert', !on || !!sheet);
+}
+
+// ---------- Favourites & sharing ----------
+function updateFav() {
+  if (active < 0) return;
+  const on = store.isFav(FILMS[active].id);
+  ui.fav.setAttribute('aria-pressed', String(on));
+  ui.fav.setAttribute('aria-label', on ? 'Remove from favourites' : 'Add to favourites');
+}
+ui.fav.addEventListener('click', () => {
+  if (active < 0) return;
+  const on = store.toggleFav(FILMS[active].id);
+  updateFav();
+  if (on) sound.chime(active + 2);
+  toast(on ? `${FILMS[active].title} added to your favourites` : 'Removed from your favourites');
+});
+
+const filmUrl = (f) => `${location.origin}${location.pathname}#/film/${f.id}`;
+async function copyLink(url) {
+  try {
+    await navigator.clipboard.writeText(url);
+    toast('Link copied');
+  } catch {
+    toast(url, 6000);
+  }
+}
+async function shareFilm(i) {
+  const f = FILMS[i];
+  const url = filmUrl(f);
+  if (navigator.share) {
+    try {
+      await navigator.share({ title: `${f.title} · Once Upon a Frame`, text: `Turn the ${f.title} (${f.year}) poster into a postcard.`, url });
+    } catch (err) {
+      if (err.name !== 'AbortError') copyLink(url);
+    }
+  } else copyLink(url);
+}
+$('#share').addEventListener('click', () => active >= 0 && shareFilm(active));
+
+function surprise() {
+  let i;
+  do i = Math.floor(Math.random() * N); while (N > 1 && i === active);
+  scroll.goTo(i + 1);
 }
 
 // ---------- Detail (postcard) ----------
 function openDetail(i) {
-  if (deck.detail.open) return;
+  if (deck.detail.open || i < 0) return;
   const f = FILMS[i];
   ui.place.textContent = f.place.charAt(0).toUpperCase() + f.place.slice(1);
   ui.detailFilm.textContent = `${f.title}, ${f.year}`;
   ui.flip.textContent = 'Show the poster';
+  setWriting(false);
+  deck.ensureBack(i);
   deck.openDetail(i);
   scroll.enabled = false;
   sound.whoosh();
@@ -226,10 +362,11 @@ function openDetail(i) {
 }
 function closeDetail() {
   if (!deck.detail.open) return;
+  setWriting(false);
   deck.closeDetail();
-  scroll.enabled = true;
+  scroll.enabled = entered && !sheet;
   sound.whoosh();
-  $('#turn').focus({ preventScroll: true });
+  setTimeout(() => { if (!deck.detail.open && !sheet && !tour.on) $('#turn').focus({ preventScroll: true }); }, 450);
 }
 function flipDetail() {
   deck.flip();
@@ -241,10 +378,387 @@ ui.flip.addEventListener('click', flipDetail);
 $('#close').addEventListener('click', closeDetail);
 $('#restart').addEventListener('click', () => scroll.goTo(0));
 $('#brand').addEventListener('click', (e) => { e.preventDefault(); if (deck.detail.open) closeDetail(); scroll.goTo(0); });
-document.querySelectorAll('[data-go]').forEach((b) => b.addEventListener('click', () => {
+$$('[data-go]').forEach((b) => b.addEventListener('click', () => {
   if (deck.detail.open) closeDetail();
   scroll.goTo(b.dataset.go === 'about' ? MAX : 1);
 }));
+
+// ---------- Write your own postcard ----------
+let writing = false;
+let writeTimer = 0;
+function readWriter() {
+  const c = { to: ui.wTo.value.trim(), note: ui.wNote.value.trim(), from: ui.wFrom.value.trim() };
+  return c.to || c.note || c.from ? c : null;
+}
+function setWriting(on) {
+  writing = on;
+  ui.writer.hidden = !on;
+  ui.read.hidden = on;
+  ui.detail.classList.toggle('is-writing', on);
+  if (!on) return;
+  const i = deck.detail.index;
+  const f = FILMS[i];
+  const c = store.card(f.id) || {};
+  ui.wTo.value = c.to || '';
+  ui.wNote.value = c.note || '';
+  ui.wFrom.value = c.from || '';
+  ui.wNote.placeholder = f.note;
+  ui.wCount.textContent = `${ui.wNote.value.length} / ${ui.wNote.maxLength}`;
+  ui.writerFilm.textContent = `${f.title}, ${f.year}`;
+  if (!deck.showingBack()) flipDetail();
+  if (finePointer) setTimeout(() => ui.wTo.focus({ preventScroll: true }), 60);
+}
+function saveWriter() {
+  const i = deck.detail.index;
+  if (i < 0) return;
+  const c = readWriter();
+  store.setCard(FILMS[i].id, c);
+  deck.setCustom(i, c);
+}
+ui.writer.addEventListener('input', () => {
+  ui.wCount.textContent = `${ui.wNote.value.length} / ${ui.wNote.maxLength}`;
+  clearTimeout(writeTimer);
+  writeTimer = setTimeout(saveWriter, 160);
+  if (!deck.showingBack()) flipDetail();
+});
+ui.writer.addEventListener('submit', (e) => {
+  e.preventDefault();
+  clearTimeout(writeTimer);
+  saveWriter();
+  setWriting(false);
+  ui.write.focus({ preventScroll: true });
+});
+$('#w-reset').addEventListener('click', () => {
+  ui.wTo.value = ui.wNote.value = ui.wFrom.value = '';
+  ui.wCount.textContent = `0 / ${ui.wNote.maxLength}`;
+  saveWriter();
+});
+ui.write.addEventListener('click', () => setWriting(true));
+
+async function postcardFile(i) {
+  await fontsDone;
+  deck.fontsReady = true;
+  clearTimeout(writeTimer);
+  if (writing) saveWriter();
+  const f = FILMS[i];
+  const out = composePostcard(f, deck.posterFor(i), deck.backFor(i));
+  const blob = await new Promise((res, rej) => out.toBlob((b) => (b ? res(b) : rej(new Error('toBlob failed'))), 'image/png'));
+  return new File([blob], `once-upon-a-frame-${f.id}.png`, { type: 'image/png' });
+}
+function saveFile(file) {
+  const url = URL.createObjectURL(file);
+  const a = Object.assign(document.createElement('a'), { href: url, download: file.name });
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 5000);
+}
+async function downloadPostcard(i) {
+  try {
+    saveFile(await postcardFile(i));
+    toast('Postcard saved');
+  } catch (err) {
+    console.error(err);
+    toast('Sorry, this browser could not save the postcard.');
+  }
+}
+async function sharePostcard(i) {
+  try {
+    const file = await postcardFile(i);
+    const f = FILMS[i];
+    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+      try {
+        await navigator.share({ files: [file], title: `A postcard from ${f.place}`, text: `${f.title} (${f.year}) · Once Upon a Frame` });
+      } catch (err) {
+        if (err.name !== 'AbortError') { saveFile(file); toast('Postcard saved'); }
+      }
+    } else {
+      saveFile(file);
+      toast('This browser cannot share images, so the postcard was saved instead.', 4200);
+    }
+  } catch (err) {
+    console.error(err);
+    toast('Sorry, this browser could not make the postcard.');
+  }
+}
+$('#save').addEventListener('click', () => downloadPostcard(deck.detail.index));
+$('#w-download').addEventListener('click', () => downloadPostcard(deck.detail.index));
+$('#w-share').addEventListener('click', () => sharePostcard(deck.detail.index));
+
+// ---------- Sheets: index, passport, proposal ----------
+const sheets = { index: $('#index'), passport: $('#passport'), proposal: $('#proposal') };
+const backdrop = [canvas, $('#loader'), $('.topbar'), ui.tourbar];
+let sheet = null;
+let sheetName = '';
+let sheetOpener = null;
+
+function openSheet(name, opener) {
+  const el = sheets[name];
+  if (!el || !entered) return;
+  if (sheet === el) return;
+  if (sheet) closeSheet(false);
+  if (deck.detail.open) closeDetail();
+  stopTour();
+  if (name === 'index') renderIndex();
+  if (name === 'passport') renderPassport();
+  if (name === 'proposal') fillProposal();
+  sheet = el;
+  sheetName = name;
+  sheetOpener = opener || document.activeElement;
+  el.hidden = false;
+  el.scrollTop = 0;
+  requestAnimationFrame(() => el.classList.add('is-open'));
+  backdrop.forEach((n) => { n.inert = true; });
+  [ui.hero, ui.collection, ui.detail, ui.finale].forEach((p) => { p.inert = true; });
+  scroll.enabled = false;
+  setHash(`#/${name}`);
+  sound.whoosh();
+  const focusEl = name === 'index' && finePointer ? $('#index-q') : el.querySelector('.sheet-close');
+  setTimeout(() => focusEl.focus({ preventScroll: true }), 60);
+}
+function closeSheet(restoreFocus = true) {
+  if (!sheet) return;
+  const el = sheet;
+  sheet = null;
+  sheetName = '';
+  el.classList.remove('is-open');
+  setTimeout(() => { if (sheet !== el) el.hidden = true; }, 450);
+  backdrop.forEach((n) => { n.inert = false; });
+  scroll.enabled = entered && !deck.detail.open;
+  hashNow = null; // let the loop write the film's address again
+  if (restoreFocus && sheetOpener && document.contains(sheetOpener) && !sheetOpener.closest('.sheet')) sheetOpener.focus({ preventScroll: true });
+}
+document.addEventListener('click', (e) => {
+  const opener = e.target.closest('[data-sheet]');
+  if (opener) { openSheet(opener.dataset.sheet, opener); return; }
+  if (e.target.closest('[data-close]')) { closeSheet(); return; }
+  const act = e.target.closest('[data-act]');
+  if (act && act.dataset.act === 'tour') startTour();
+  if (act && act.dataset.act === 'write') writeFromAnywhere();
+});
+function flyTo(i) {
+  closeSheet();
+  stopTour();
+  if (deck.detail.open) closeDetail();
+  scroll.goTo(i + 1);
+}
+let pendingWrite = -1;
+function writeFromAnywhere() {
+  closeSheet(false);
+  const i = active >= 0 ? active : 0;
+  pendingWrite = i;
+  scroll.goTo(i + 1);
+}
+
+// Index
+const indexState = { show: 'all', era: 'all', q: '' };
+const norm = (s) => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[’']/g, "'");
+const haystacks = FILMS.map((f) => norm([f.title, f.short, f.year, f.directors, f.place, ERA_NAME[f.era], STUDIO_SHORT[f.studio]].filter(Boolean).join(' ')));
+const grid = $('#index-grid');
+const tiles = FILMS.map((f, i) => {
+  const li = document.createElement('li');
+  const b = document.createElement('button');
+  b.className = 'tile';
+  b.style.cssText = filmStyle(f);
+  const p = posters[f.id];
+  b.innerHTML = `
+    <span class="tile-art">${p ? `<img src="${p.src}" width="${p.width}" height="${p.height}" alt="" loading="lazy" decoding="async" crossorigin="anonymous" />` : ''}<span class="tile-fallback">${f.title}</span></span>
+    <span class="tile-flags"><svg class="fl-fav" aria-hidden="true"><use href="#i-heart"/></svg><svg class="fl-stamp" aria-hidden="true"><use href="#i-stamp"/></svg></span>
+    <span class="tile-title">${f.title}</span>
+    <span class="tile-year">${f.year} · ${STUDIO_SHORT[f.studio]}</span>`;
+  const img = b.querySelector('img');
+  if (img) img.addEventListener('error', () => b.classList.add('no-img'));
+  else b.classList.add('no-img');
+  b.addEventListener('click', () => flyTo(i));
+  li.appendChild(b);
+  grid.appendChild(li);
+  return { li, b, f };
+});
+const eraChips = $('#index-eras');
+[{ id: 'all', name: 'All eras' }, ...ERAS].forEach((era) => {
+  const b = document.createElement('button');
+  b.className = 'chip';
+  b.dataset.era = era.id;
+  b.textContent = era.name;
+  b.setAttribute('aria-pressed', String(era.id === 'all'));
+  eraChips.appendChild(b);
+});
+function renderIndex() {
+  const q = norm(indexState.q.trim()).split(/\s+/).filter(Boolean);
+  let shown = 0;
+  tiles.forEach(({ li, b, f }, i) => {
+    const fav = store.isFav(f.id);
+    const got = store.hasStamp(f.id);
+    b.classList.toggle('is-fav', fav);
+    b.classList.toggle('is-stamped', got);
+    b.classList.toggle('is-current', i === active);
+    b.setAttribute('aria-label', `${f.title}, ${f.year}${fav ? ', favourite' : ''}${got ? ', stamp collected' : ''}`);
+    const s = indexState.show;
+    const ok = (s === 'all' || (s === 'fav' && fav) || (s === 'stamped' && got) || s === f.studio)
+      && (indexState.era === 'all' || indexState.era === f.era)
+      && q.every((w) => haystacks[i].includes(w));
+    li.hidden = !ok;
+    if (ok) shown++;
+  });
+  $('#index-count').textContent = shown === N ? `${N} films` : `Showing ${shown} of ${N} films`;
+  $('#index-empty').hidden = shown > 0;
+  if (!shown && indexState.show === 'fav' && !store.favCount()) $('#index-empty').textContent = 'No favourites yet. Tap the heart on any film to keep it here.';
+  else $('#index-empty').textContent = 'Nothing matches yet. Try another word or filter.';
+}
+$('#index-q').addEventListener('input', (e) => { indexState.q = e.target.value; renderIndex(); });
+$$('#index [data-show]').forEach((b) => b.addEventListener('click', () => {
+  indexState.show = b.dataset.show;
+  $$('#index [data-show]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+  renderIndex();
+}));
+eraChips.addEventListener('click', (e) => {
+  const b = e.target.closest('[data-era]');
+  if (!b) return;
+  indexState.era = b.dataset.era;
+  [...eraChips.children].forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+  renderIndex();
+});
+$('#surprise-index').addEventListener('click', () => { closeSheet(); stopTour(); surprise(); });
+
+// Passport
+function updatePassportBadge() {
+  const n = store.stampCount();
+  ui.passportCount.textContent = n;
+  ui.passportBtn.setAttribute('aria-label', `Passport, ${n} of ${N} stamps collected`);
+}
+updatePassportBadge();
+function renderPassport() {
+  const n = store.stampCount();
+  $('#passport-n').textContent = n;
+  $('#passport-bar').style.width = `${(n / N) * 100}%`;
+  const wrap = $('#passport-eras');
+  wrap.textContent = '';
+  ERAS.forEach((era) => {
+    const films = FILMS.map((f, i) => ({ f, i })).filter(({ f }) => f.era === era.id);
+    const got = films.filter(({ f }) => store.hasStamp(f.id)).length;
+    const sec = document.createElement('section');
+    sec.className = 'passport-era';
+    sec.innerHTML = `<h3>${era.name} <small>${era.range}</small><span class="era-tally${got === films.length ? ' is-done' : ''}">${got === films.length ? 'Complete' : `${got} of ${films.length}`}</span></h3>`;
+    const ul = document.createElement('ul');
+    ul.className = 'stamps';
+    films.forEach(({ f, i }) => {
+      const has = store.hasStamp(f.id);
+      const li = document.createElement('li');
+      const b = document.createElement('button');
+      b.className = `stamp${has ? ' is-got' : ''}`;
+      b.style.cssText = filmStyle(f);
+      b.setAttribute('aria-label', `${f.title}, ${f.year}, ${has ? 'stamp collected' : 'not collected yet, visit to collect'}`);
+      b.innerHTML = `<span class="stamp-face"><svg aria-hidden="true"><use href="#i-star"/></svg><span class="stamp-name">${filmName(f)}</span><span class="stamp-yr">${f.year}</span></span>`;
+      b.addEventListener('click', () => flyTo(i));
+      li.appendChild(b);
+      ul.appendChild(li);
+    });
+    sec.appendChild(ul);
+    wrap.appendChild(sec);
+  });
+}
+let resetArmed = 0;
+$('#passport-reset').addEventListener('click', (e) => {
+  const b = e.currentTarget;
+  if (Date.now() - resetArmed > 4000) {
+    resetArmed = Date.now();
+    b.textContent = 'Press again to clear every stamp';
+    setTimeout(() => { b.textContent = 'Start a new passport'; }, 4000);
+    return;
+  }
+  resetArmed = 0;
+  store.resetStamps();
+  b.textContent = 'Start a new passport';
+  renderPassport();
+  updatePassportBadge();
+  if (active >= 0) ui.stamp.hidden = true;
+  toast('New passport started');
+});
+function onStamp(f) {
+  const n = store.stampCount();
+  updatePassportBadge();
+  ui.passportBtn.classList.remove('is-bump');
+  void ui.passportBtn.offsetWidth;
+  ui.passportBtn.classList.add('is-bump');
+  ui.stamp.hidden = false;
+  const eraFilms = FILMS.filter((x) => x.era === f.era);
+  if (n === N) toast('Every stamp collected. You have seen them all ✦', 5000);
+  else if (eraFilms.every((x) => store.hasStamp(x.id))) toast(`${ERA_NAME[f.era]} complete: all ${eraFilms.length} stamps`, 3600);
+  else if (n === 1) toast('First stamp collected. Your passport is in the top bar.', 3600);
+  else if ([10, 25, 50].includes(n)) toast(`${n} stamps collected`);
+}
+
+// Proposal
+let proposalFilled = false;
+function fillProposal() {
+  if (proposalFilled) return;
+  proposalFilled = true;
+  const track = $('#marquee-track');
+  const picks = FILMS.filter((f, i) => i % 3 === 0 && posters[f.id]);
+  for (let k = 0; k < 2; k++) {
+    picks.forEach((f) => {
+      const p = posters[f.id];
+      const img = Object.assign(document.createElement('img'), { src: p.src, alt: '', loading: 'lazy', decoding: 'async', width: p.width, height: p.height });
+      img.crossOrigin = 'anonymous';
+      img.style.cssText = filmStyle(f);
+      img.addEventListener('error', () => {
+        const span = Object.assign(document.createElement('span'), { className: 'marquee-fallback', textContent: f.title });
+        span.style.cssText = filmStyle(f);
+        img.replaceWith(span);
+      });
+      track.appendChild(img);
+    });
+  }
+}
+if (PITCH.creator) {
+  const by = $('#pp-by');
+  by.textContent = `Concept and build by ${PITCH.creator}`;
+  by.hidden = false;
+}
+if (PITCH.email) {
+  const a = $('#pp-contact');
+  a.href = `mailto:${PITCH.email}?subject=${encodeURIComponent('Once Upon a Frame: walkthrough request')}`;
+  a.hidden = false;
+}
+
+// ---------- Tour mode (for demos, kiosks and screens) ----------
+const TOUR_STAY = 5.5;
+const tour = { on: false, t: 0, n: 0 };
+function startTour() {
+  if (!entered) return;
+  closeSheet(false);
+  if (deck.detail.open) closeDetail();
+  tour.on = true;
+  tour.t = 0;
+  tour.n = 0;
+  ui.tourbar.hidden = false;
+  if (scroll.target < 1 || scroll.target > N) scroll.goTo(1);
+  toast('Tour mode: the gallery plays by itself. Press any key or tap to stop.', 4200);
+}
+function stopTour() {
+  if (!tour.on) return;
+  tour.on = false;
+  ui.tourbar.hidden = true;
+  if (deck.detail.open) closeDetail();
+}
+['wheel', 'keydown', 'pointerdown', 'touchstart'].forEach((type) => window.addEventListener(type, (e) => {
+  if (tour.on && e.isTrusted && !(e.target.closest && e.target.closest('[data-act="tour"]'))) stopTour();
+}, { capture: true, passive: true }));
+$('#tour-stop').addEventListener('click', stopTour);
+
+function updateTour(dt, settled) {
+  if (!tour.on || sheet) return;
+  if (settled) tour.t += dt;
+  if (deck.detail.open) {
+    if (tour.t > 5) { closeDetail(); tour.t = TOUR_STAY - 1.6; }
+    return;
+  }
+  if (tour.t < TOUR_STAY) return;
+  tour.t = 0;
+  tour.n++;
+  if (tour.n % 5 === 0 && active >= 0) openDetail(active);
+  else scroll.goTo(active >= N - 1 ? 1 : active + 2);
+}
 
 // ---------- Sound toggle ----------
 function setSound(on) {
@@ -269,7 +783,7 @@ const fontsDone = Promise.all([
 ]).catch(() => {});
 const timeout = new Promise((res) => setTimeout(res, 12000));
 
-fontsDone.then(() => deck.drawBacks());
+fontsDone.then(() => { deck.fontsReady = true; });
 Promise.race([Promise.all([texturesDone, fontsDone]), timeout]).then(() => {
   ready = true;
   loadedFrac = 1;
@@ -284,10 +798,33 @@ function enter(withSound) {
   emblem.appearTarget = 1;
   flashEnter = reduced ? 0.2 : 0.8;
   sound.whoosh();
-  setTimeout(() => { scroll.enabled = true; }, 600);
+  setTimeout(() => {
+    scroll.enabled = !sheet && !deck.detail.open;
+    route(startRoute);
+    routed = true;
+  }, 600);
 }
 $('#enter').addEventListener('click', () => enter(true));
 $('#enter-quiet').addEventListener('click', () => enter(false));
+
+let hashNow = location.hash;
+let routed = false; // keep a linked address until the view has gone there
+function setHash(h) {
+  if (h === hashNow) return;
+  hashNow = h;
+  history.replaceState(null, '', h || location.pathname + location.search);
+}
+function route(r) {
+  if (!r.kind) return;
+  if (r.kind === 'film') flyTo(r.film);
+  else if (r.kind === 'wishes') { closeSheet(false); scroll.goTo(MAX); }
+  else if (r.kind === 'tour') startTour();
+  else openSheet(r.kind);
+}
+window.addEventListener('hashchange', () => {
+  hashNow = location.hash;
+  if (entered) route(parseHash(location.hash));
+});
 
 // ---------- Pointer ----------
 const mouse = new THREE.Vector2();
@@ -296,8 +833,10 @@ const ndc = new THREE.Vector2();
 const raycaster = new THREE.Raycaster();
 let hoverCard = null;
 let drag = null;
+let overCanvas = true;
 
 window.addEventListener('pointermove', (e) => {
+  overCanvas = e.target === canvas;
   mouse.set((e.clientX / window.innerWidth) * 2 - 1, -(e.clientY / window.innerHeight) * 2 + 1);
   ndc.copy(mouse);
   if (drag) {
@@ -335,7 +874,12 @@ canvas.addEventListener('pointerdown', (e) => {
 });
 
 function tap() {
-  if (deck.detail.open) { closeDetail(); return; } // tapped beside the card
+  if (deck.detail.open) {
+    // Tapping beside the card closes it, unless a message is being written.
+    if (writing) document.activeElement?.blur?.();
+    else closeDetail();
+    return;
+  }
   const s = scroll.current;
   if (s > N + 0.5) {
     // Launch a firework toward the tapped point on a plane in the stage.
@@ -376,13 +920,23 @@ window.addEventListener('pointercancel', () => { press = null; if (drag) { deck.
 // ---------- Keyboard ----------
 window.addEventListener('keydown', (e) => {
   if (!entered) return;
-  if (deck.detail.open) {
-    if (e.key === 'Escape') closeDetail();
-    if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') flipDetail();
+  if (sheet) {
+    if (e.key === 'Escape') { e.preventDefault(); closeSheet(); }
     return;
   }
+  const typing = e.target.matches && e.target.matches('input, textarea, select');
+  if (deck.detail.open) {
+    if (e.key === 'Escape') {
+      if (writing) { setWriting(false); ui.write.focus({ preventScroll: true }); } else closeDetail();
+      return;
+    }
+    if (!typing && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) flipDetail();
+    return;
+  }
+  if (typing || e.metaKey || e.ctrlKey || e.altKey) return;
   const onControl = e.target.closest && e.target.closest('button, a');
-  if (['ArrowDown', 'ArrowRight', 'PageDown'].includes(e.key) || (e.key === ' ' && !onControl)) { e.preventDefault(); scroll.step(1); }
+  if (e.key === '/') { e.preventDefault(); openSheet('index'); }
+  else if (['ArrowDown', 'ArrowRight', 'PageDown'].includes(e.key) || (e.key === ' ' && !onControl)) { e.preventDefault(); scroll.step(1); }
   else if (['ArrowUp', 'ArrowLeft', 'PageUp'].includes(e.key)) { e.preventDefault(); scroll.step(-1); }
   else if (e.key === 'Home') scroll.goTo(0);
   else if (e.key === 'End') scroll.goTo(MAX);
@@ -396,6 +950,9 @@ const camPos = new THREE.Vector3();
 const lookAt = new THREE.Vector3();
 let finaleCue = false;
 let autoFireworkAt = 0;
+let dwell = 0;
+let dwellFilm = -1;
+let writeT = 0;
 
 function cameraFor(S) {
   const L = layout;
@@ -422,6 +979,7 @@ function frame() {
   const v = scroll.velocity;
   const L = layout;
   const detailT = deck.detail.t;
+  const settled = Math.abs(scroll.target - S) < 0.02;
 
   mouseSmooth.x = damp(mouseSmooth.x, mouse.x, 3, dt);
   mouseSmooth.y = damp(mouseSmooth.y, mouse.y, 3, dt);
@@ -448,6 +1006,11 @@ function frame() {
   if (emblem.group.visible) emblem.update(time, dt, mouseSmooth);
   swarm.update(time, dt);
   stars.update(time, v);
+  deck.streamPosters(scroll.target - 1, S - 1, v);
+  // On phones the card moves up and shrinks while a message is being written.
+  writeT = damp(writeT, writing && L.mobile ? 1 : 0, 5, dt);
+  L.detailY = lerp(L.detailY0, 2.35, writeT);
+  L.detailDist = lerp(L.detailDist0, 13, writeT);
   deck.group.visible = S > 0.15 && S < N + 0.95;
   if (deck.group.visible) {
     deck.update({ p: S - 1, time, dt, camera, mouse: mouseSmooth, velocity: v, layout: L });
@@ -464,6 +1027,7 @@ function frame() {
   // Panels
   const inCollection = S > 0.55 && S < N + 0.45;
   if (entered && inCollection) setActive(fi);
+  deck.streamBacks(active, settled && Math.abs(v) < 0.3);
   setPanel(ui.hero, entered && S < 0.4);
   setPanel(ui.collection, entered && inCollection && detailT < 0.5 && !deck.detail.open);
   setPanel(ui.detail, deck.detail.open);
@@ -483,9 +1047,31 @@ function frame() {
     }
   } else finaleCue = false;
 
+  if (entered && settled) {
+    // Address bar follows the view, so any moment can be shared.
+    if (!sheet && routed) {
+      if (S < 0.5) { setHash(''); document.title = BASE_TITLE; }
+      else if (inCollection && active >= 0) setHash(`#/film/${FILMS[active].id}`);
+      else if (S > N + 0.5) { setHash('#/wishes'); document.title = BASE_TITLE; }
+    }
+    // Passport: a stamp for each film you stay with
+    if (inCollection && active >= 0 && !sheet) {
+      if (dwellFilm !== active) { dwellFilm = active; dwell = 0; }
+      dwell += dt;
+      if (dwell > 1.4 && store.addStamp(FILMS[active].id)) onStamp(FILMS[active]);
+    }
+    if (pendingWrite >= 0 && active === pendingWrite && !deck.detail.open) {
+      openDetail(pendingWrite);
+      setWriting(true);
+      pendingWrite = -1;
+    }
+  } else dwell = 0;
+  updateTour(dt, settled);
+
   // Hover
   if (entered && !drag && cursor.enabled) {
-    const hit = S < N + 0.5 ? pick() : null;
+    let hit = S < N + 0.5 && !sheet && overCanvas ? pick() : null;
+    if (hit && deck.detail.open && hit.object.userData.card.i !== deck.detail.index) hit = null;
     const card = hit ? hit.object.userData.card : null;
     if (hoverCard && hoverCard !== card) hoverCard.hoverTarget = 0;
     hoverCard = card;
@@ -493,7 +1079,7 @@ function frame() {
       card.hoverTarget = 1;
       card.mouse.copy(hit.uv);
       cursor.setLabel(deck.detail.open ? 'Turn' : card.i === active ? 'Open' : 'Visit');
-    } else cursor.setLabel(S > N + 0.5 && !deck.detail.open ? 'Wish' : '');
+    } else cursor.setLabel(S > N + 0.5 && !deck.detail.open && !sheet && overCanvas ? 'Wish' : '');
   }
   cursor.update();
 

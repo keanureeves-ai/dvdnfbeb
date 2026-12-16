@@ -1,5 +1,8 @@
 import { clamp } from '../gl/glsl.js';
 
+// Overlays (index, passport, proposal) scroll natively.
+const inSheet = (el) => !!(el && el.closest && el.closest('.sheet'));
+
 // Virtual scroll measured in "stops": 0 is the hero, 1..N are the films, N+1 is
 // the stage. Wheel, touch and keys move a target; the view eases toward it and
 // settles on the nearest stop when input pauses.
@@ -22,7 +25,7 @@ export class Scroll {
   }
 
   onWheel(e) {
-    if (e.ctrlKey) return;
+    if (e.ctrlKey || inSheet(e.target)) return;
     e.preventDefault();
     if (!this.enabled) return;
     let d = e.deltaY || e.deltaX;
@@ -34,7 +37,7 @@ export class Scroll {
   }
 
   onTouchStart(e) {
-    if (e.target.closest('button, a')) return;
+    if (e.target.closest('button, a, input, textarea, label') || inSheet(e.target)) return;
     this.touchY = e.touches[0].clientY;
     this.touchX = e.touches[0].clientX;
   }

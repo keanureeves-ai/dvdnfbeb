@@ -35,11 +35,23 @@
     "height": 822,
     "page": "https://en.wikipedia.org/wiki/Cinderella_(1950_film)"
   },
+  "alice": {
+    "src": "https://upload.wikimedia.org/wikipedia/commons/thumb/f/f6/Alice_in_Wonderland_Poster.png/960px-Alice_in_Wonderland_Poster.png",
+    "width": 600,
+    "height": 925,
+    "page": "https://en.wikipedia.org/wiki/Alice_in_Wonderland_(1951_film)"
+  },
   "peter-pan": {
     "src": "https://upload.wikimedia.org/wikipedia/commons/thumb/d/dc/Peter_Pan_%281953_poster%29.jpg/960px-Peter_Pan_%281953_poster%29.jpg",
     "width": 600,
     "height": 890,
     "page": "https://en.wikipedia.org/wiki/Peter_Pan_(1953_film)"
+  },
+  "lady-tramp": {
+    "src": "https://upload.wikimedia.org/wikipedia/en/3/39/Lady-and-tramp-1955-poster.jpg",
+    "width": 258,
+    "height": 386,
+    "page": "https://en.wikipedia.org/wiki/Lady_and_the_Tramp"
   },
   "sleeping-beauty": {
     "src": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/6c/Sleeping_Beauty_%281959_poster_-_Style_A%29.jpg/960px-Sleeping_Beauty_%281959_poster_-_Style_A%29.jpg",
@@ -47,11 +59,59 @@
     "height": 900,
     "page": "https://en.wikipedia.org/wiki/Sleeping_Beauty_(1959_film)"
   },
+  "dalmatians": {
+    "src": "https://upload.wikimedia.org/wikipedia/en/c/cd/One_Hundred_and_One_Dalmatians_movie_poster.jpg",
+    "width": 256,
+    "height": 389,
+    "page": "https://en.wikipedia.org/wiki/One_Hundred_and_One_Dalmatians"
+  },
+  "sword-stone": {
+    "src": "https://upload.wikimedia.org/wikipedia/en/d/d8/SwordintheStonePoster.JPG",
+    "width": 255,
+    "height": 390,
+    "page": "https://en.wikipedia.org/wiki/The_Sword_in_the_Stone_(1963_film)"
+  },
   "jungle-book": {
     "src": "https://upload.wikimedia.org/wikipedia/en/1/1d/Thejunglebook_movieposter.jpg",
     "width": 257,
     "height": 387,
     "page": "https://en.wikipedia.org/wiki/The_Jungle_Book_(1967_film)"
+  },
+  "aristocats": {
+    "src": "https://upload.wikimedia.org/wikipedia/en/8/8d/Aristoposter.jpg",
+    "width": 259,
+    "height": 384,
+    "page": "https://en.wikipedia.org/wiki/The_Aristocats"
+  },
+  "robin-hood": {
+    "src": "https://upload.wikimedia.org/wikipedia/en/9/91/Robinhood_1973_poster.png",
+    "width": 262,
+    "height": 380,
+    "page": "https://en.wikipedia.org/wiki/Robin_Hood_(1973_film)"
+  },
+  "rescuers": {
+    "src": "https://upload.wikimedia.org/wikipedia/en/a/ac/Rescuersposter.jpg",
+    "width": 220,
+    "height": 330,
+    "page": "https://en.wikipedia.org/wiki/The_Rescuers"
+  },
+  "fox-hound": {
+    "src": "https://upload.wikimedia.org/wikipedia/en/7/70/The_Fox_and_the_Hound.jpg",
+    "width": 250,
+    "height": 399,
+    "page": "https://en.wikipedia.org/wiki/The_Fox_and_the_Hound"
+  },
+  "mouse-detective": {
+    "src": "https://upload.wikimedia.org/wikipedia/en/a/a4/Mousedetectposter.jpg",
+    "width": 257,
+    "height": 390,
+    "page": "https://en.wikipedia.org/wiki/The_Great_Mouse_Detective"
+  },
+  "oliver": {
+    "src": "https://upload.wikimedia.org/wikipedia/en/f/fd/Oliver_poster.jpg",
+    "width": 252,
+    "height": 394,
+    "page": "https://en.wikipedia.org/wiki/Oliver_%26_Company"
   },
   "little-mermaid": {
     "src": "https://upload.wikimedia.org/wikipedia/en/c/c0/The_Little_Mermaid_%28Official_1989_Film_Poster%29.png",
@@ -89,11 +149,29 @@
     "height": 373,
     "page": "https://en.wikipedia.org/wiki/Toy_Story"
   },
+  "hunchback": {
+    "src": "https://upload.wikimedia.org/wikipedia/en/2/26/The_Hunchback_of_Notre_Dame_1996_poster.jpg",
+    "width": 220,
+    "height": 327,
+    "page": "https://en.wikipedia.org/wiki/The_Hunchback_of_Notre_Dame_(1996_film)"
+  },
+  "hercules": {
+    "src": "https://upload.wikimedia.org/wikipedia/en/6/65/Hercules_%281997_film%29_poster.jpg",
+    "width": 259,
+    "height": 383,
+    "page": "https://en.wikipedia.org/wiki/Hercules_(1997_film)"
+  },
   "mulan": {
     "src": "https://upload.wikimedia.org/wikipedia/en/a/a3/Movie_poster_mulan.JPG",
     "width": 259,
     "height": 385,
     "page": "https://en.wikipedia.org/wiki/Mulan_(1998_film)"
+  },
+  "bugs-life": {
+    "src": "https://upload.wikimedia.org/wikipedia/en/c/cc/A_Bug%27s_Life.jpg",
+    "width": 259,
+    "height": 385,
+    "page": "https://en.wikipedia.org/wiki/A_Bug's_Life"
   },
   "tarzan": {
     "src": "https://upload.wikimedia.org/wikipedia/en/4/4f/Tarzan_%281999_film%29_-_theatrical_poster.jpg",
@@ -101,11 +179,83 @@
     "height": 383,
     "page": "https://en.wikipedia.org/wiki/Tarzan_(1999_film)"
   },
+  "toy-story-2": {
+    "src": "https://upload.wikimedia.org/wikipedia/en/c/c0/Toy_Story_2.jpg",
+    "width": 259,
+    "height": 383,
+    "page": "https://en.wikipedia.org/wiki/Toy_Story_2"
+  },
+  "emperors-groove": {
+    "src": "https://upload.wikimedia.org/wikipedia/en/6/69/Grooveposter.jpg",
+    "width": 220,
+    "height": 326,
+    "page": "https://en.wikipedia.org/wiki/The_Emperor's_New_Groove"
+  },
+  "atlantis": {
+    "src": "https://upload.wikimedia.org/wikipedia/en/d/de/Atlantis_The_Lost_Empire_poster.jpg",
+    "width": 260,
+    "height": 383,
+    "page": "https://en.wikipedia.org/wiki/Atlantis%3A_The_Lost_Empire"
+  },
+  "monsters-inc": {
+    "src": "https://upload.wikimedia.org/wikipedia/en/6/63/Monsters_Inc.JPG",
+    "width": 220,
+    "height": 322,
+    "page": "https://en.wikipedia.org/wiki/Monsters%2C_Inc."
+  },
+  "lilo-stitch": {
+    "src": "https://upload.wikimedia.org/wikipedia/en/c/c6/LiloandStitchmovieposter.jpg",
+    "width": 260,
+    "height": 385,
+    "page": "https://en.wikipedia.org/wiki/Lilo_%26_Stitch"
+  },
+  "treasure-planet": {
+    "src": "https://upload.wikimedia.org/wikipedia/en/7/7e/Treasure_Planet_poster.jpg",
+    "width": 260,
+    "height": 384,
+    "page": "https://en.wikipedia.org/wiki/Treasure_Planet"
+  },
   "finding-nemo": {
     "src": "https://upload.wikimedia.org/wikipedia/en/2/29/Finding_Nemo.jpg",
     "width": 257,
     "height": 385,
     "page": "https://en.wikipedia.org/wiki/Finding_Nemo"
+  },
+  "brother-bear": {
+    "src": "https://upload.wikimedia.org/wikipedia/en/8/86/Brother_Bear_Poster.png",
+    "width": 259,
+    "height": 383,
+    "page": "https://en.wikipedia.org/wiki/Brother_Bear"
+  },
+  "incredibles": {
+    "src": "https://upload.wikimedia.org/wikipedia/en/2/27/The_Incredibles_%282004_animated_feature_film%29.jpg",
+    "width": 255,
+    "height": 382,
+    "page": "https://en.wikipedia.org/wiki/The_Incredibles"
+  },
+  "cars": {
+    "src": "https://upload.wikimedia.org/wikipedia/en/3/34/Cars_2006.jpg",
+    "width": 259,
+    "height": 383,
+    "page": "https://en.wikipedia.org/wiki/Cars_(film)"
+  },
+  "ratatouille": {
+    "src": "https://upload.wikimedia.org/wikipedia/en/5/50/RatatouillePoster.jpg",
+    "width": 220,
+    "height": 327,
+    "page": "https://en.wikipedia.org/wiki/Ratatouille_(film)"
+  },
+  "wall-e": {
+    "src": "https://upload.wikimedia.org/wikipedia/en/4/4c/WALL-E_poster.jpg",
+    "width": 260,
+    "height": 385,
+    "page": "https://en.wikipedia.org/wiki/WALL-E"
+  },
+  "bolt": {
+    "src": "https://upload.wikimedia.org/wikipedia/en/4/44/Bolt_ver2.jpg",
+    "width": 246,
+    "height": 350,
+    "page": "https://en.wikipedia.org/wiki/Bolt_(2008_film)"
   },
   "up": {
     "src": "https://upload.wikimedia.org/wikipedia/en/0/05/Up_%282009_film%29.jpg",
@@ -113,17 +263,47 @@
     "height": 370,
     "page": "https://en.wikipedia.org/wiki/Up_(2009_film)"
   },
+  "princess-frog": {
+    "src": "https://upload.wikimedia.org/wikipedia/en/8/81/The_Princess_and_the_Frog_poster.jpg",
+    "width": 253,
+    "height": 395,
+    "page": "https://en.wikipedia.org/wiki/The_Princess_and_the_Frog"
+  },
+  "toy-story-3": {
+    "src": "https://upload.wikimedia.org/wikipedia/en/6/69/Toy_Story_3_poster.jpg",
+    "width": 259,
+    "height": 384,
+    "page": "https://en.wikipedia.org/wiki/Toy_Story_3"
+  },
   "tangled": {
     "src": "https://upload.wikimedia.org/wikipedia/en/a/a8/Tangled_poster.jpg",
     "width": 259,
     "height": 384,
     "page": "https://en.wikipedia.org/wiki/Tangled"
   },
+  "brave": {
+    "src": "https://upload.wikimedia.org/wikipedia/en/9/96/Brave_Poster.jpg",
+    "width": 259,
+    "height": 383,
+    "page": "https://en.wikipedia.org/wiki/Brave_(2012_film)"
+  },
+  "wreck-it-ralph": {
+    "src": "https://upload.wikimedia.org/wikipedia/en/1/15/Wreckitralphposter.jpeg",
+    "width": 220,
+    "height": 326,
+    "page": "https://en.wikipedia.org/wiki/Wreck-It_Ralph"
+  },
   "frozen": {
     "src": "https://upload.wikimedia.org/wikipedia/en/0/05/Frozen_%282013_film%29_poster.jpg",
     "width": 259,
     "height": 383,
     "page": "https://en.wikipedia.org/wiki/Frozen_(2013_film)"
+  },
+  "big-hero-6": {
+    "src": "https://upload.wikimedia.org/wikipedia/en/4/4b/Big_Hero_6_%28film%29_poster.jpg",
+    "width": 264,
+    "height": 377,
+    "page": "https://en.wikipedia.org/wiki/Big_Hero_6_(film)"
   },
   "inside-out": {
     "src": "https://upload.wikimedia.org/wikipedia/en/0/0a/Inside_Out_%282015_film%29_poster.jpg",
@@ -149,10 +329,70 @@
     "height": 384,
     "page": "https://en.wikipedia.org/wiki/Coco_(2017_film)"
   },
+  "frozen-2": {
+    "src": "https://upload.wikimedia.org/wikipedia/en/8/89/Frozen_II_%282019_animated_film%29.jpg",
+    "width": 250,
+    "height": 370,
+    "page": "https://en.wikipedia.org/wiki/Frozen_2"
+  },
+  "soul": {
+    "src": "https://upload.wikimedia.org/wikipedia/en/3/39/Soul_%282020_film%29_poster.jpg",
+    "width": 250,
+    "height": 370,
+    "page": "https://en.wikipedia.org/wiki/Soul_(2020_film)"
+  },
+  "raya": {
+    "src": "https://upload.wikimedia.org/wikipedia/en/e/ea/Raya_and_the_Last_Dragon.png",
+    "width": 250,
+    "height": 370,
+    "page": "https://en.wikipedia.org/wiki/Raya_and_the_Last_Dragon"
+  },
+  "luca": {
+    "src": "https://upload.wikimedia.org/wikipedia/en/3/33/Luca_%282021_film%29.png",
+    "width": 250,
+    "height": 370,
+    "page": "https://en.wikipedia.org/wiki/Luca_(2021_film)"
+  },
   "encanto": {
     "src": "https://upload.wikimedia.org/wikipedia/en/8/83/Encanto_poster.jpg",
     "width": 260,
     "height": 385,
     "page": "https://en.wikipedia.org/wiki/Encanto"
+  },
+  "turning-red": {
+    "src": "https://upload.wikimedia.org/wikipedia/en/9/9e/Turning_Red_poster.jpg",
+    "width": 250,
+    "height": 370,
+    "page": "https://en.wikipedia.org/wiki/Turning_Red"
+  },
+  "elemental": {
+    "src": "https://upload.wikimedia.org/wikipedia/en/4/4d/Elemental_final_poster.jpg",
+    "width": 260,
+    "height": 385,
+    "page": "https://en.wikipedia.org/wiki/Elemental_(2023_film)"
+  },
+  "wish": {
+    "src": "https://upload.wikimedia.org/wikipedia/en/d/de/WishMoviePoster.jpg",
+    "width": 260,
+    "height": 385,
+    "page": "https://en.wikipedia.org/wiki/Wish_(film)"
+  },
+  "inside-out-2": {
+    "src": "https://upload.wikimedia.org/wikipedia/en/f/f7/Inside_Out_2_poster.jpg",
+    "width": 260,
+    "height": 385,
+    "page": "https://en.wikipedia.org/wiki/Inside_Out_2"
+  },
+  "moana-2": {
+    "src": "https://upload.wikimedia.org/wikipedia/en/7/73/Moana_2_poster.jpg",
+    "width": 259,
+    "height": 384,
+    "page": "https://en.wikipedia.org/wiki/Moana_2"
+  },
+  "zootopia-2": {
+    "src": "https://upload.wikimedia.org/wikipedia/en/6/6a/Zootopia_2_%282025_film%29.jpg",
+    "width": 259,
+    "height": 384,
+    "page": "https://en.wikipedia.org/wiki/Zootopia_2"
   }
 }

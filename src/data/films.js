@@ -2,14 +2,22 @@
 // `wiki` is the English Wikipedia article title, used only by scripts/fetch-posters.mjs
 // to look up the poster image URL.
 // `fx` picks the particle effect that blooms around the card.
+// To add a film: add one entry here (in release order), then run `npm run posters`.
 
 export const ERAS = [
   { id: 'golden', name: 'Golden Age', range: '1937–1942' },
   { id: 'silver', name: 'Silver Age', range: '1950–1967' },
+  { id: 'bronze', name: 'Bronze Age', range: '1970–1988' },
   { id: 'renaissance', name: 'Renaissance', range: '1989–1999' },
-  { id: 'pixar', name: 'Pixar', range: '1995–2017' },
-  { id: 'revival', name: 'Revival', range: '2010–2021' },
+  { id: 'experimental', name: 'Experimental', range: '2000–2008' },
+  { id: 'revival', name: 'Revival', range: '2009–2025' },
+  { id: 'pixar', name: 'Pixar', range: '1995–2024' },
 ];
+
+export const STUDIOS = {
+  disney: 'Walt Disney Animation Studios',
+  pixar: 'Pixar Animation Studios',
+};
 
 export const FILMS = [
   {
@@ -55,11 +63,25 @@ export const FILMS = [
     note: 'Lovely evening, lovely prince. Had to leave in a hurry because of the curfew. Lost a shoe. Long story.',
   },
   {
+    id: 'alice', title: 'Alice in Wonderland', year: 1951, era: 'silver',
+    directors: 'Clyde Geronimi, Wilfred Jackson & Hamilton Luske', wiki: 'Alice in Wonderland (1951 film)',
+    place: 'Wonderland', fx: 'confetti', palette: ['#7FC8FF', '#FFD45E', '#FF6B8A'],
+    logline: 'A curious girl tumbles down a rabbit hole into a world where nothing makes sense.',
+    note: 'Followed a rabbit in a waistcoat down a very long hole. The tea party here never ends. Everyone is a little mad.',
+  },
+  {
     id: 'peter-pan', title: 'Peter Pan', year: 1953, era: 'silver',
     directors: 'Clyde Geronimi, Hamilton Luske & Wilfred Jackson', wiki: 'Peter Pan (1953 film)',
     place: 'Neverland', fx: 'pixie', palette: ['#FFE27A', '#3BC47E', '#5B7BFF'],
     logline: 'Three siblings fly off to Neverland with a boy who refuses to grow up.',
     note: 'Took a left at the second star. Pirates, mermaids, a crocodile that ticks. Not planning on growing up.',
+  },
+  {
+    id: 'lady-tramp', title: 'Lady and the Tramp', year: 1955, era: 'silver',
+    directors: 'Clyde Geronimi, Wilfred Jackson & Hamilton Luske', wiki: 'Lady and the Tramp',
+    place: 'Tony’s Restaurant', fx: 'sparkle', palette: ['#FFB347', '#E3266B', '#6E8BFF'],
+    logline: 'A pampered cocker spaniel and a streetwise mutt fall for each other.',
+    note: 'Dinner in the alley behind an Italian restaurant. We shared one plate of spaghetti. It got romantic.',
   },
   {
     id: 'sleeping-beauty', title: 'Sleeping Beauty', year: 1959, era: 'silver',
@@ -69,11 +91,67 @@ export const FILMS = [
     note: 'The fairies can’t agree on the dress. Pink! Blue! Pink! Also, do NOT touch any spinning wheels.',
   },
   {
+    id: 'dalmatians', title: 'One Hundred and One Dalmatians', short: '101 Dalmatians', year: 1961, era: 'silver',
+    directors: 'Clyde Geronimi, Hamilton Luske & Wolfgang Reitherman', wiki: 'One Hundred and One Dalmatians',
+    place: 'London', fx: 'confetti', palette: ['#FFFFFF', '#2B2B33', '#E0334D'],
+    logline: 'Two dalmatians cross a snowy England to rescue their puppies from a villain who loves fur coats.',
+    note: 'Ninety-nine puppies and counting. A woman in a fur coat keeps asking about them. We are moving to the country.',
+  },
+  {
+    id: 'sword-stone', title: 'The Sword in the Stone', year: 1963, era: 'silver',
+    directors: 'Wolfgang Reitherman', wiki: 'The Sword in the Stone (1963 film)',
+    place: 'Merlin’s Cottage', fx: 'stars', palette: ['#7FA8FF', '#B57BFF', '#FFE070'],
+    logline: 'A scrawny boy called Wart takes lessons from Merlin, and pulls a sword that decides who rules England.',
+    note: 'This week I was a fish, a squirrel and a sparrow. The owl is grumpy. Tried pulling a sword out of a stone. It worked?',
+  },
+  {
     id: 'jungle-book', title: 'The Jungle Book', year: 1967, era: 'silver',
     directors: 'Wolfgang Reitherman', wiki: 'The Jungle Book (1967 film)',
     place: 'the Jungle', fx: 'leaves', palette: ['#5CD67A', '#F2A33A', '#2E7D5B'],
     logline: 'A boy raised by wolves travels the jungle with a strict panther and a very relaxed bear.',
     note: 'Spent the whole day floating down the river with a bear. A tiger asked about me. Ignore him.',
+  },
+  {
+    id: 'aristocats', title: 'The Aristocats', year: 1970, era: 'bronze',
+    directors: 'Wolfgang Reitherman', wiki: 'The Aristocats',
+    place: 'Paris', fx: 'sparkle', palette: ['#FF8FC8', '#9CC9FF', '#FFE27A'],
+    logline: 'A family of Parisian cats, dumped in the countryside by a greedy butler, find their way home with an alley cat.',
+    note: 'Our butler took us on a surprise trip to the countryside. Not a fan. Met an alley cat who knows every jazz club in Paris.',
+  },
+  {
+    id: 'robin-hood', title: 'Robin Hood', year: 1973, era: 'bronze',
+    directors: 'Wolfgang Reitherman', wiki: 'Robin Hood (1973 film)',
+    place: 'Sherwood Forest', fx: 'leaves', palette: ['#7ED957', '#F2A33A', '#D9483B'],
+    logline: 'The legend of Robin Hood, retold with animals, as a fox outwits a thumb-sucking prince.',
+    note: 'Robbing from the rich again. Prince John is furious. The archery tournament disguise worked beautifully.',
+  },
+  {
+    id: 'rescuers', title: 'The Rescuers', year: 1977, era: 'bronze',
+    directors: 'Wolfgang Reitherman, John Lounsbery & Art Stevens', wiki: 'The Rescuers',
+    place: 'Devil’s Bayou', fx: 'embers', palette: ['#C6FF6B', '#FFE07A', '#74E6D8'],
+    logline: 'Two mice from an international rescue society answer a little girl’s message in a bottle.',
+    note: 'Joined the Rescue Aid Society. Flew down on an albatross, which was bumpy. The swamp is very humid.',
+  },
+  {
+    id: 'fox-hound', title: 'The Fox and the Hound', year: 1981, era: 'bronze',
+    directors: 'Ted Berman, Richard Rich & Art Stevens', wiki: 'The Fox and the Hound',
+    place: 'the Widow’s Farm', fx: 'leaves', palette: ['#FF9A2E', '#D9483B', '#FFD166'],
+    logline: 'A fox cub and a hound puppy become best friends, then grow up on opposite sides.',
+    note: 'My best friend is a hound. Everyone says that isn’t allowed. We said forever, and we meant it.',
+  },
+  {
+    id: 'mouse-detective', title: 'The Great Mouse Detective', year: 1986, era: 'bronze',
+    directors: 'Ron Clements, Burny Mattinson, David Michener & John Musker', wiki: 'The Great Mouse Detective',
+    place: '221½ Baker Street', fx: 'sand', palette: ['#E9F7FF', '#FFE07A', '#B57BFF'],
+    logline: 'A brilliant mouse detective takes on a criminal mastermind in Victorian London.',
+    note: 'Assisting a detective who plays the violin and solves everything. Something is afoot at the palace.',
+  },
+  {
+    id: 'oliver', title: 'Oliver & Company', year: 1988, era: 'bronze',
+    directors: 'George Scribner', wiki: 'Oliver & Company',
+    place: 'New York City', fx: 'orbs', palette: ['#FFD23F', '#FF5D73', '#3EC1F3'],
+    logline: 'An orphaned kitten joins a pack of street dogs in New York, in a modern spin on Oliver Twist.',
+    note: 'Moved to the big city. Joined a gang of very charming dogs. A girl on Fifth Avenue took me home.',
   },
   {
     id: 'little-mermaid', title: 'The Little Mermaid', year: 1989, era: 'renaissance',
@@ -118,11 +196,32 @@ export const FILMS = [
     note: 'A new guy showed up on the bed. Claims he’s a space ranger. Woody is not thrilled. Clouds on the wallpaper, as usual.',
   },
   {
+    id: 'hunchback', title: 'The Hunchback of Notre Dame', year: 1996, era: 'renaissance',
+    directors: 'Gary Trousdale & Kirk Wise', wiki: 'The Hunchback of Notre Dame (1996 film)',
+    place: 'Notre-Dame de Paris', fx: 'confetti', palette: ['#FF6B8A', '#FFD45E', '#7B5BFF'],
+    logline: 'A kind bell-ringer hidden in Notre-Dame’s tower longs to join the city below.',
+    note: 'Watched the festival from the bell tower again. The gargoyles say I should go down. The bells are loud.',
+  },
+  {
+    id: 'hercules', title: 'Hercules', year: 1997, era: 'renaissance',
+    directors: 'Ron Clements & John Musker', wiki: 'Hercules (1997 film)',
+    place: 'Mount Olympus', fx: 'stars', palette: ['#FFD45E', '#5B7BFF', '#FFFFFF'],
+    logline: 'The son of Zeus, raised on Earth, sets out to prove he is a true hero.',
+    note: 'Training with a grumpy satyr. Fought a hydra and it grew more heads. Dad keeps checking in. Dad is a lot.',
+  },
+  {
     id: 'mulan', title: 'Mulan', year: 1998, era: 'renaissance',
     directors: 'Tony Bancroft & Barry Cook', wiki: 'Mulan (1998 film)',
     place: 'the Imperial City', fx: 'petals', palette: ['#FF6F91', '#FFC75F', '#E0324F'],
     logline: 'A young woman disguises herself as a soldier to take her father’s place in the army.',
     note: 'Signed up in my father’s place. The haircut was dramatic. The tiny dragon assigned to me never stops talking.',
+  },
+  {
+    id: 'bugs-life', title: 'A Bug’s Life', year: 1998, era: 'pixar',
+    directors: 'John Lasseter', wiki: 'A Bug\'s Life',
+    place: 'Ant Island', fx: 'leaves', palette: ['#7ED957', '#FFD166', '#4D96FF'],
+    logline: 'A misfit ant hires a troupe of circus bugs, thinking they are warriors, to save his colony.',
+    note: 'Hired some warriors to defend the colony. Turns out they are circus performers. It might still work.',
   },
   {
     id: 'tarzan', title: 'Tarzan', year: 1999, era: 'renaissance',
@@ -132,11 +231,95 @@ export const FILMS = [
     note: 'Learned to surf down tree branches. The family is mostly gorillas. The visitors brought a teapot.',
   },
   {
+    id: 'toy-story-2', title: 'Toy Story 2', year: 1999, era: 'pixar',
+    directors: 'John Lasseter', wiki: 'Toy Story 2',
+    place: 'Al’s Toy Barn', fx: 'stars', palette: ['#E63946', '#FFD23F', '#3FA9F5'],
+    logline: 'When a collector steals Woody, Buzz leads a rescue mission across town.',
+    note: 'Woody got taken by a collector. We crossed a highway under traffic cones. Turns out he is famous.',
+  },
+  {
+    id: 'emperors-groove', title: 'The Emperor’s New Groove', year: 2000, era: 'experimental',
+    directors: 'Mark Dindal', wiki: 'The Emperor\'s New Groove',
+    place: 'Kuzco’s Palace', fx: 'leaves', palette: ['#7ED957', '#FFD166', '#B57BFF'],
+    logline: 'A spoiled young emperor is turned into a llama and has to rely on a kind villager to get home.',
+    note: 'I was an emperor. Now I am a llama. Long story. A villager is helping. Never trust anyone near a lever.',
+  },
+  {
+    id: 'atlantis', title: 'Atlantis: The Lost Empire', short: 'Atlantis', year: 2001, era: 'experimental',
+    directors: 'Gary Trousdale & Kirk Wise', wiki: 'Atlantis: The Lost Empire',
+    place: 'Atlantis', fx: 'bubbles', palette: ['#4DD6FF', '#6B8CFF', '#FFE07A'],
+    logline: 'A young linguist joins an expedition to find the lost city of Atlantis.',
+    note: 'Found it! The lost city is real and it glows blue. The crew wants to sell the crystal. I am a linguist, not a fighter.',
+  },
+  {
+    id: 'monsters-inc', title: 'Monsters, Inc.', year: 2001, era: 'pixar',
+    directors: 'Pete Docter', wiki: 'Monsters, Inc.',
+    place: 'Monstropolis', fx: 'orbs', palette: ['#6BCB77', '#4D96FF', '#B57BFF'],
+    logline: 'Two monster scarers discover the human child who slipped through a door isn’t toxic at all.',
+    note: 'A human kid came through a door. Everyone panicked. She calls my partner Kitty. We are figuring it out.',
+  },
+  {
+    id: 'lilo-stitch', title: 'Lilo & Stitch', year: 2002, era: 'experimental',
+    directors: 'Chris Sanders & Dean DeBlois', wiki: 'Lilo & Stitch',
+    place: 'Kauai, Hawaii', fx: 'petals', palette: ['#FF5D73', '#3EC1F3', '#FFD23F'],
+    logline: 'A lonely Hawaiian girl adopts a “dog” who is really an alien experiment on the run.',
+    note: 'My new dog chews everything, including cars. A social worker keeps visiting. Surfing tomorrow!',
+  },
+  {
+    id: 'treasure-planet', title: 'Treasure Planet', year: 2002, era: 'experimental',
+    directors: 'Ron Clements & John Musker', wiki: 'Treasure Planet',
+    place: 'the RLS Legacy', fx: 'stars', palette: ['#4DD6FF', '#FFB347', '#B57BFF'],
+    logline: 'Treasure Island goes to space, as a restless teenager sails the stars in search of a legendary planet.',
+    note: 'Sailing between the stars on a solar galleon. The cook is a cyborg and I think he likes me. There is a map.',
+  },
+  {
     id: 'finding-nemo', title: 'Finding Nemo', year: 2003, era: 'pixar',
     directors: 'Andrew Stanton', wiki: 'Finding Nemo',
     place: '42 Wallaby Way, Sydney', fx: 'bubbles', palette: ['#FF7A1A', '#1EC8FF', '#2F6BFF'],
     logline: 'An overprotective clownfish crosses the ocean to find his son.',
     note: 'Crossed the whole ocean. Rode a current with some very chill turtles. A forgetful friend kept me company.',
+  },
+  {
+    id: 'brother-bear', title: 'Brother Bear', year: 2003, era: 'experimental',
+    directors: 'Aaron Blaise & Robert Walker', wiki: 'Brother Bear',
+    place: 'the Salmon Run', fx: 'sparkle', palette: ['#6BCB77', '#74E6D8', '#B57BFF'],
+    logline: 'A young hunter is turned into a bear and learns to see the world through new eyes.',
+    note: 'Woke up as a bear. A talkative cub is guiding me to the mountain where the lights touch the earth.',
+  },
+  {
+    id: 'incredibles', title: 'The Incredibles', year: 2004, era: 'pixar',
+    directors: 'Brad Bird', wiki: 'The Incredibles',
+    place: 'Nomanisan Island', fx: 'embers', palette: ['#FF4E3A', '#FFB347', '#FFE07A'],
+    logline: 'A family of undercover superheroes is pulled back into action to save the world.',
+    note: 'Back in the hero business, secretly. My wife found out. The baby has abilities. No capes, ever.',
+  },
+  {
+    id: 'cars', title: 'Cars', year: 2006, era: 'pixar',
+    directors: 'John Lasseter', wiki: 'Cars (film)',
+    place: 'Radiator Springs', fx: 'sand', palette: ['#FF4E3A', '#FFB347', '#FFE07A'],
+    logline: 'A hotshot race car gets stranded in a forgotten desert town and learns what really matters.',
+    note: 'Stuck in a tiny town off Route 66 repaving the road. The rusty tow truck is my best friend now. Slowing down is nice.',
+  },
+  {
+    id: 'ratatouille', title: 'Ratatouille', year: 2007, era: 'pixar',
+    directors: 'Brad Bird', wiki: 'Ratatouille (film)',
+    place: 'Gusteau’s, Paris', fx: 'sparkle', palette: ['#FFD45E', '#FF5D73', '#9CC9FF'],
+    logline: 'A rat with a gift for cooking teams up with a young kitchen worker at a famous Paris restaurant.',
+    note: 'I am a rat cooking in a fancy Paris kitchen, steering a human by his hair. The critic comes tonight.',
+  },
+  {
+    id: 'wall-e', title: 'WALL·E', year: 2008, era: 'pixar',
+    directors: 'Andrew Stanton', wiki: 'WALL-E',
+    place: 'the Axiom', fx: 'stars', palette: ['#FFD45E', '#9CC9FF', '#FFFFFF'],
+    logline: 'A lonely trash-compacting robot follows the love of his life across the galaxy.',
+    note: 'Seven hundred years of tidying up Earth. Then a sleek robot named EVE landed. Followed her into space.',
+  },
+  {
+    id: 'bolt', title: 'Bolt', year: 2008, era: 'experimental',
+    directors: 'Chris Williams & Byron Howard', wiki: 'Bolt (2008 film)',
+    place: 'Hollywood', fx: 'stars', palette: ['#3FA9F5', '#FFFFFF', '#E63946'],
+    logline: 'A TV superdog learns his powers aren’t real and crosses America to find his person.',
+    note: 'Turns out my superpowers were special effects. Walking across the country with a cat and a hamster in a ball.',
   },
   {
     id: 'up', title: 'Up', year: 2009, era: 'pixar',
@@ -146,6 +329,20 @@ export const FILMS = [
     note: 'Tied a few thousand balloons to the house and left. A Wilderness Explorer stowed away on the porch. Weather: excellent.',
   },
   {
+    id: 'princess-frog', title: 'The Princess and the Frog', year: 2009, era: 'revival',
+    directors: 'Ron Clements & John Musker', wiki: 'The Princess and the Frog',
+    place: 'New Orleans', fx: 'embers', palette: ['#C6FF6B', '#FFD45E', '#2EB872'],
+    logline: 'A hardworking waitress in 1920s New Orleans turns into a frog after kissing a cursed prince.',
+    note: 'Kissed a frog. Became a frog. The firefly here is a sweetheart. Still saving up for my restaurant.',
+  },
+  {
+    id: 'toy-story-3', title: 'Toy Story 3', year: 2010, era: 'pixar',
+    directors: 'Lee Unkrich', wiki: 'Toy Story 3',
+    place: 'Sunnyside Daycare', fx: 'stars', palette: ['#3FA9F5', '#FFD23F', '#B57BFF'],
+    logline: 'With Andy leaving for college, the toys land in a daycare that isn’t what it seems.',
+    note: 'Andy is off to college. We ended up at a daycare run by a bear who smells like strawberries. Do not trust him.',
+  },
+  {
     id: 'tangled', title: 'Tangled', year: 2010, era: 'revival',
     directors: 'Nathan Greno & Byron Howard', wiki: 'Tangled',
     place: 'the Kingdom of Corona', fx: 'lanterns', palette: ['#FFB347', '#B266FF', '#FFE29A'],
@@ -153,11 +350,32 @@ export const FILMS = [
     note: 'First time out of the tower in eighteen years. The lanterns were even better up close. I carry a frying pan now.',
   },
   {
+    id: 'brave', title: 'Brave', year: 2012, era: 'pixar',
+    directors: 'Mark Andrews & Brenda Chapman', wiki: 'Brave (2012 film)',
+    place: 'DunBroch', fx: 'embers', palette: ['#4DD6FF', '#9FE6FF', '#FF4E3A'],
+    logline: 'A Scottish princess defies tradition, and a reckless wish turns her world upside down.',
+    note: 'Followed the wisps and asked a witch to change my fate. She changed my mother. Into a bear. Working on it.',
+  },
+  {
+    id: 'wreck-it-ralph', title: 'Wreck-It Ralph', year: 2012, era: 'revival',
+    directors: 'Rich Moore', wiki: 'Wreck-It Ralph',
+    place: 'Niceland', fx: 'confetti', palette: ['#FF5D73', '#FFD23F', '#3EC1F3'],
+    logline: 'A video-game villain tired of being the bad guy jumps between arcade games to prove himself.',
+    note: 'Thirty years as the bad guy. Went game-jumping to win a medal. Met a glitchy racer in a candy world.',
+  },
+  {
     id: 'frozen', title: 'Frozen', year: 2013, era: 'revival',
     directors: 'Chris Buck & Jennifer Lee', wiki: 'Frozen (2013 film)',
     place: 'Arendelle', fx: 'snow', palette: ['#9FE6FF', '#E9F7FF', '#6B8CFF'],
     logline: 'When a queen’s icy powers trap her kingdom in endless winter, her sister sets out to bring her home.',
     note: 'The weather has been unpredictable. Summer turned to winter overnight. Met a snowman who loves warm hugs.',
+  },
+  {
+    id: 'big-hero-6', title: 'Big Hero 6', year: 2014, era: 'revival',
+    directors: 'Don Hall & Chris Williams', wiki: 'Big Hero 6 (film)',
+    place: 'San Fransokyo', fx: 'orbs', palette: ['#FF5D73', '#FFFFFF', '#3EC1F3'],
+    logline: 'A teen robotics prodigy and his gentle healthcare robot form a team of heroes.',
+    note: 'My robot is inflatable and very concerned about my health. We built suits. We are a team now.',
   },
   {
     id: 'inside-out', title: 'Inside Out', year: 2015, era: 'pixar',
@@ -188,20 +406,91 @@ export const FILMS = [
     note: 'Followed a bridge of marigold petals and ended up somewhere unexpected. Everyone here is a skeleton. Great music.',
   },
   {
+    id: 'frozen-2', title: 'Frozen II', year: 2019, era: 'revival',
+    directors: 'Chris Buck & Jennifer Lee', wiki: 'Frozen II',
+    place: 'the Enchanted Forest', fx: 'leaves', palette: ['#FF9A2E', '#B57BFF', '#9FE6FF'],
+    logline: 'Elsa follows a mysterious voice north to uncover the truth about Arendelle’s past.',
+    note: 'Followed a voice into an enchanted forest. The wind spirit stole my scarf. The snowman is having a thoughtful week.',
+  },
+  {
+    id: 'soul', title: 'Soul', year: 2020, era: 'pixar',
+    directors: 'Pete Docter', wiki: 'Soul (2020 film)',
+    place: 'the Great Before', fx: 'orbs', palette: ['#4DD6FF', '#B57BFF', '#FFD45E'],
+    logline: 'A music teacher who finally lands his dream gig finds his soul separated from his body.',
+    note: 'Got the big jazz gig, then fell down a manhole. Now I am mentoring a soul who has no interest in living. Ironic.',
+  },
+  {
+    id: 'raya', title: 'Raya and the Last Dragon', year: 2021, era: 'revival',
+    directors: 'Don Hall & Carlos López Estrada', wiki: 'Raya and the Last Dragon',
+    place: 'Kumandra', fx: 'sparkle', palette: ['#74E6D8', '#B57BFF', '#FFD45E'],
+    logline: 'A lone warrior searches for the last dragon to reunite a divided land.',
+    note: 'Collecting pieces of a broken gem across five lands. The last dragon is a terrible liar. I trust her anyway.',
+  },
+  {
+    id: 'luca', title: 'Luca', year: 2021, era: 'pixar',
+    directors: 'Enrico Casarosa', wiki: 'Luca (2021 film)',
+    place: 'Portorosso', fx: 'bubbles', palette: ['#00C2C7', '#FFD23F', '#FF6B4A'],
+    logline: 'Two young sea monsters spend an unforgettable summer in a town on the Italian Riviera.',
+    note: 'Summer on the Italian Riviera. Nobody knows we turn into sea monsters when we get wet. Saving up for a Vespa.',
+  },
+  {
     id: 'encanto', title: 'Encanto', year: 2021, era: 'revival',
     directors: 'Jared Bush & Byron Howard', wiki: 'Encanto (film)',
     place: 'the Casita', fx: 'butterflies', palette: ['#FFC300', '#FF5DA2', '#2EB872'],
     logline: 'In a magical house in the mountains of Colombia, the one Madrigal without a gift may be the one who saves the family.',
     note: 'The house here dances. My sister lifts donkeys. My tía controls the weather. I’m the only one without a gift. Or am I?',
   },
-];
+  {
+    id: 'turning-red', title: 'Turning Red', year: 2022, era: 'pixar',
+    directors: 'Domee Shi', wiki: 'Turning Red',
+    place: 'Toronto', fx: 'orbs', palette: ['#FF5D5D', '#FF9F1C', '#FF8FC8'],
+    logline: 'A confident thirteen-year-old in Toronto turns into a giant red panda whenever she gets too excited.',
+    note: 'Whenever I get too excited I turn into a giant red panda. Mom is handling it badly. Concert tickets secured!',
+  },
+  {
+    id: 'elemental', title: 'Elemental', year: 2023, era: 'pixar',
+    directors: 'Peter Sohn', wiki: 'Elemental (2023 film)',
+    place: 'Element City', fx: 'embers', palette: ['#FF6B2E', '#4DD6FF', '#FFD45E'],
+    logline: 'In a city of fire, water, land and air residents, a fiery young woman and an easygoing water guy find common ground.',
+    note: 'Fire girl, water guy. Dad’s shop is in Firetown. Nobody thinks this can work. We do.',
+  },
+  {
+    id: 'wish', title: 'Wish', year: 2023, era: 'revival',
+    directors: 'Chris Buck & Fawn Veerasunthorn', wiki: 'Wish (2023 film)',
+    place: 'Rosas', fx: 'stars', palette: ['#FFD45E', '#B57BFF', '#4DD6FF'],
+    logline: 'A young woman’s wish calls down a star, and with it the courage to stand up to a king.',
+    note: 'Made a wish on a star and the star came down to visit. It is small, glowing and adorable. The king is not happy.',
+  },
+  {
+    id: 'inside-out-2', title: 'Inside Out 2', year: 2024, era: 'pixar',
+    directors: 'Kelsey Mann', wiki: 'Inside Out 2',
+    place: 'Headquarters', fx: 'orbs', palette: ['#FF9F1C', '#FFD93D', '#4D96FF', '#B57BFF', '#6BCB77'],
+    logline: 'Riley is a teenager now, and new emotions led by Anxiety move into Headquarters.',
+    note: 'The puberty alarm went off. New emotions moved in and one of them will not stop planning. Hockey camp this weekend.',
+  },
+  {
+    id: 'moana-2', title: 'Moana 2', year: 2024, era: 'revival',
+    directors: 'David Derrick Jr., Jason Hand & Dana Ledoux Miller', wiki: 'Moana 2',
+    place: 'the Far Seas', fx: 'bubbles', palette: ['#00C2C7', '#FF6B4A', '#B57BFF'],
+    logline: 'Moana answers a call from her ancestors and sails into the far seas of Oceania.',
+    note: 'Back on the water with a new crew. Our ancestors left a call to answer, past the edge of every map.',
+  },
+  {
+    id: 'zootopia-2', title: 'Zootopia 2', year: 2025, era: 'revival',
+    directors: 'Jared Bush & Byron Howard', wiki: 'Zootopia 2',
+    place: 'Zootopia', fx: 'orbs', palette: ['#2EC4B6', '#FF9F1C', '#6BCB77'],
+    logline: 'Judy Hopps and Nick Wilde are back on the beat, with a new case that leads deep into the city.',
+    note: 'Back on the beat with my partner. A brand-new case is taking us into parts of the city we have never seen.',
+  },
+].map((f) => ({ ...f, studio: f.era === 'pixar' ? 'pixar' : 'disney' }));
 
 // Approximate US first-class letter rate, for the stamp on each postcard.
 export function stampValue(year) {
   const table = [
-    [1932, 3], [1958, 4], [1963, 5], [1968, 6], [1988, 25], [1991, 29], [1995, 32],
-    [1999, 33], [2002, 37], [2009, 44], [2012, 45], [2013, 46], [2014, 49], [2016, 47],
-    [2017, 49], [2019, 55], [2021, 58],
+    [1932, 3], [1958, 4], [1963, 5], [1968, 6], [1971, 8], [1974, 10], [1975, 13], [1978, 15],
+    [1981, 18], [1985, 22], [1988, 25], [1991, 29], [1995, 32], [1999, 33], [2002, 37], [2009, 44],
+    [2012, 45], [2013, 46], [2014, 49], [2016, 47], [2017, 49], [2019, 55], [2021, 58], [2022, 60],
+    [2023, 66], [2024, 73], [2025, 78],
   ];
   let v = 3;
   for (const [y, c] of table) if (year >= y) v = c;

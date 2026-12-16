@@ -44,9 +44,29 @@ function star(ctx, cx, cy, R, r) {
   ctx.closePath();
 }
 
-function paper(ctx, rnd) {
+// The paper grain is the slow part (a pass over every pixel), so it is made once
+// and shared; each card only adds its own stains on top.
+let grain = null;
+function paperGrain() {
+  if (grain) return grain;
+  grain = document.createElement('canvas');
+  grain.width = W;
+  grain.height = H;
+  const ctx = grain.getContext('2d');
   ctx.fillStyle = '#f3ead6';
   ctx.fillRect(0, 0, W, H);
+  const img = ctx.getImageData(0, 0, W, H);
+  const d = img.data;
+  for (let i = 0; i < d.length; i += 4) {
+    const n = (Math.random() - 0.5) * 18;
+    d[i] += n; d[i + 1] += n; d[i + 2] += n * 0.9;
+  }
+  ctx.putImageData(img, 0, 0);
+  return grain;
+}
+
+function paper(ctx, rnd) {
+  ctx.drawImage(paperGrain(), 0, 0);
   // Age stains
   for (let i = 0; i < 7; i++) {
     const x = rnd() * W, y = rnd() * H, r = 120 + rnd() * 380;
@@ -56,14 +76,6 @@ function paper(ctx, rnd) {
     ctx.fillStyle = g;
     ctx.fillRect(0, 0, W, H);
   }
-  // Fibre grain
-  const img = ctx.getImageData(0, 0, W, H);
-  const d = img.data;
-  for (let i = 0; i < d.length; i += 4) {
-    const n = (Math.random() - 0.5) * 18;
-    d[i] += n; d[i + 1] += n; d[i + 2] += n * 0.9;
-  }
-  ctx.putImageData(img, 0, 0);
 }
 
 function airmailBorder(ctx, palette) {
@@ -179,12 +191,16 @@ function postmark(ctx, film, cx, cy) {
   ctx.restore();
 }
 
-export function drawPostcardBack(film) {
-  const canvas = document.createElement('canvas');
+// `custom` is an optional { to, note, from } written by the visitor; empty
+// fields fall back to the card's own words.
+export function drawPostcardBack(film, custom = null, canvas = document.createElement('canvas')) {
   canvas.width = W;
   canvas.height = H;
   const ctx = canvas.getContext('2d');
   const rnd = rand(film.id);
+  const to = custom?.to?.trim() || '';
+  const from = custom?.from?.trim() || '';
+  const note = custom?.note?.trim() || film.note;
 
   paper(ctx, rnd);
   airmailBorder(ctx, film.palette);
@@ -202,18 +218,30 @@ export function drawPostcardBack(film) {
   stamp(ctx, film, W - 96 - 220, 92, 220, 270);
   postmark(ctx, film, W - 330, 330);
 
-  // Message
+  // Message: shrink the handwriting until it fits above the divider.
   ctx.save();
   ctx.translate(96, 470);
   ctx.rotate(-0.025);
   ctx.fillStyle = INK;
   ctx.font = '40px "Homemade Apple", cursive';
-  ctx.fillText(`Greetings from ${film.place}!`, 0, 0);
-  ctx.font = '33px "Homemade Apple", cursive';
-  const lines = wrap(ctx, film.note, W - 230);
-  lines.forEach((l, i) => ctx.fillText(l, 0, 88 + i * 66));
-  ctx.font = '34px "Homemade Apple", cursive';
-  ctx.fillText('Wish you were here ✦', 220, 88 + lines.length * 66 + 40);
+  ctx.fillText(to ? `Dear ${to},` : `Greetings from ${film.place}!`, 0, 0);
+  const room = 540;
+  let size = 33;
+  let lines;
+  let lh;
+  for (;;) {
+    ctx.font = `${size}px "Homemade Apple", cursive`;
+    lh = size * 2;
+    lines = wrap(ctx, note, W - 230);
+    const tail = from ? 2 : 1;
+    if (88 + (lines.length - 1 + tail) * lh + 40 <= room || size <= 22) break;
+    size -= 2;
+  }
+  lines.forEach((l, i) => ctx.fillText(l, 0, 88 + i * lh));
+  ctx.font = `${Math.min(34, size + 1)}px "Homemade Apple", cursive`;
+  const signY = 88 + lines.length * lh + 30;
+  ctx.fillText('Wish you were here ✦', 220, signY);
+  if (from) ctx.fillText(`— ${from}`, 300, signY + lh);
   ctx.restore();
 
   // Divider
@@ -235,7 +263,7 @@ export function drawPostcardBack(film) {
   }
   ctx.fillStyle = INK;
   ctx.font = '34px "Homemade Apple", cursive';
-  ctx.fillText('Dreamers everywhere', 320, 1146);
+  ctx.fillText(to || 'Dreamers everywhere', 320, 1146);
   ctx.fillText('Second star to the right', 320, 1224);
   ctx.fillText('Once Upon a Frame', 320, 1302);
 
@@ -244,6 +272,65 @@ export function drawPostcardBack(film) {
   ctx.fillText('Unofficial fan-made postcard', 96, H - 70);
   ctx.textAlign = 'right';
   ctx.fillText(`Directed by ${film.directors}`.slice(0, 64), W - 96, H - 70);
+  return canvas;
+}
+
+// Front and back side by side on a night sky, for downloading or sharing.
+export function composePostcard(film, front, back) {
+  const pw = 900;
+  const ph = 1350;
+  const m = 90;
+  const gap = 70;
+  const canvas = document.createElement('canvas');
+  canvas.width = m * 2 + pw * 2 + gap;
+  canvas.height = m + ph + 160;
+  const ctx = canvas.getContext('2d');
+  const bg = ctx.createLinearGradient(0, 0, 0, canvas.height);
+  bg.addColorStop(0, '#141850');
+  bg.addColorStop(1, '#0b0c2a');
+  ctx.fillStyle = bg;
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  const rnd = rand(`${film.id}-sky`);
+  for (let i = 0; i < 220; i++) {
+    ctx.fillStyle = `rgba(255,250,235,${0.15 + rnd() * 0.6})`;
+    ctx.beginPath();
+    ctx.arc(rnd() * canvas.width, rnd() * canvas.height, 0.6 + rnd() * 1.8, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  const panel = (img, x, rot) => {
+    ctx.save();
+    ctx.translate(x + pw / 2, m + ph / 2);
+    ctx.rotate(rot);
+    ctx.shadowColor = 'rgba(0,0,0,0.55)';
+    ctx.shadowBlur = 40;
+    ctx.shadowOffsetY = 18;
+    ctx.fillStyle = '#000';
+    ctx.fillRect(-pw / 2, -ph / 2, pw, ph);
+    ctx.shadowColor = 'transparent';
+    // Cover-fit the image into the 2:3 panel
+    const iw = img.naturalWidth || img.width;
+    const ih = img.naturalHeight || img.height;
+    const s = Math.max(pw / iw, ph / ih);
+    const sw = pw / s;
+    const sh = ph / s;
+    ctx.beginPath();
+    ctx.rect(-pw / 2, -ph / 2, pw, ph);
+    ctx.clip();
+    ctx.drawImage(img, (iw - sw) / 2, (ih - sh) / 2, sw, sh, -pw / 2, -ph / 2, pw, ph);
+    ctx.restore();
+  };
+  panel(front, m, -0.012);
+  panel(back, m + pw + gap, 0.01);
+
+  ctx.fillStyle = '#f7d98b';
+  ctx.textAlign = 'left';
+  ctx.font = '52px "IM Fell English", serif';
+  ctx.fillText('Once Upon a Frame', m, canvas.height - 58);
+  ctx.fillStyle = 'rgba(244,239,224,0.7)';
+  ctx.textAlign = 'right';
+  ctx.font = '500 24px "Instrument Sans Variable", sans-serif';
+  ctx.fillText(`${film.title} (${film.year}) · Unofficial fan-made postcard`, canvas.width - m, canvas.height - 64);
   return canvas;
 }
 
