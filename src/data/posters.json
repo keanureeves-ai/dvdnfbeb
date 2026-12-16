@@ -1,0 +1,158 @@
+{
+  "snow-white": {
+    "src": "https://upload.wikimedia.org/wikipedia/commons/thumb/5/56/Snow_White_and_the_Seven_Dwarfs_%28Style_B%29_poster.jpg/960px-Snow_White_and_the_Seven_Dwarfs_%28Style_B%29_poster.jpg",
+    "width": 600,
+    "height": 915,
+    "page": "https://en.wikipedia.org/wiki/Snow_White_and_the_Seven_Dwarfs_(film)"
+  },
+  "pinocchio": {
+    "src": "https://upload.wikimedia.org/wikipedia/en/b/ba/Pinocchio-1940-poster.jpg",
+    "width": 260,
+    "height": 383,
+    "page": "https://en.wikipedia.org/wiki/Pinocchio_(1940_film)"
+  },
+  "fantasia": {
+    "src": "https://upload.wikimedia.org/wikipedia/en/6/6b/Fantasia1940.jpg",
+    "width": 250,
+    "height": 385,
+    "page": "https://en.wikipedia.org/wiki/Fantasia_(1940_film)"
+  },
+  "dumbo": {
+    "src": "https://upload.wikimedia.org/wikipedia/en/a/a7/Dumbo-1941-poster.jpg",
+    "width": 256,
+    "height": 388,
+    "page": "https://en.wikipedia.org/wiki/Dumbo"
+  },
+  "bambi": {
+    "src": "https://upload.wikimedia.org/wikipedia/en/8/88/Walt_Disney%27s_Bambi_poster.jpg",
+    "width": 256,
+    "height": 390,
+    "page": "https://en.wikipedia.org/wiki/Bambi"
+  },
+  "cinderella": {
+    "src": "https://upload.wikimedia.org/wikipedia/commons/thumb/1/1d/1950_is_the_Cinderella_year.jpg/960px-1950_is_the_Cinderella_year.jpg",
+    "width": 600,
+    "height": 822,
+    "page": "https://en.wikipedia.org/wiki/Cinderella_(1950_film)"
+  },
+  "peter-pan": {
+    "src": "https://upload.wikimedia.org/wikipedia/commons/thumb/d/dc/Peter_Pan_%281953_poster%29.jpg/960px-Peter_Pan_%281953_poster%29.jpg",
+    "width": 600,
+    "height": 890,
+    "page": "https://en.wikipedia.org/wiki/Peter_Pan_(1953_film)"
+  },
+  "sleeping-beauty": {
+    "src": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/6c/Sleeping_Beauty_%281959_poster_-_Style_A%29.jpg/960px-Sleeping_Beauty_%281959_poster_-_Style_A%29.jpg",
+    "width": 600,
+    "height": 900,
+    "page": "https://en.wikipedia.org/wiki/Sleeping_Beauty_(1959_film)"
+  },
+  "jungle-book": {
+    "src": "https://upload.wikimedia.org/wikipedia/en/1/1d/Thejunglebook_movieposter.jpg",
+    "width": 257,
+    "height": 387,
+    "page": "https://en.wikipedia.org/wiki/The_Jungle_Book_(1967_film)"
+  },
+  "little-mermaid": {
+    "src": "https://upload.wikimedia.org/wikipedia/en/c/c0/The_Little_Mermaid_%28Official_1989_Film_Poster%29.png",
+    "width": 220,
+    "height": 326,
+    "page": "https://en.wikipedia.org/wiki/The_Little_Mermaid_(1989_film)"
+  },
+  "beauty-beast": {
+    "src": "https://upload.wikimedia.org/wikipedia/en/5/5e/Beauty_and_the_Beast_%281991_film%29_poster.jpg",
+    "width": 248,
+    "height": 367,
+    "page": "https://en.wikipedia.org/wiki/Beauty_and_the_Beast_(1991_film)"
+  },
+  "aladdin": {
+    "src": "https://upload.wikimedia.org/wikipedia/en/b/bd/Aladdin_%281992_Disney_film%29_poster.jpg",
+    "width": 259,
+    "height": 386,
+    "page": "https://en.wikipedia.org/wiki/Aladdin_(1992_Disney_film)"
+  },
+  "lion-king": {
+    "src": "https://upload.wikimedia.org/wikipedia/en/3/3d/The_Lion_King_poster.jpg",
+    "width": 248,
+    "height": 368,
+    "page": "https://en.wikipedia.org/wiki/The_Lion_King"
+  },
+  "pocahontas": {
+    "src": "https://upload.wikimedia.org/wikipedia/en/5/57/Pocahontasposter.jpg",
+    "width": 215,
+    "height": 300,
+    "page": "https://en.wikipedia.org/wiki/Pocahontas_(1995_film)"
+  },
+  "toy-story": {
+    "src": "https://upload.wikimedia.org/wikipedia/en/1/13/Toy_Story.jpg",
+    "width": 250,
+    "height": 373,
+    "page": "https://en.wikipedia.org/wiki/Toy_Story"
+  },
+  "mulan": {
+    "src": "https://upload.wikimedia.org/wikipedia/en/a/a3/Movie_poster_mulan.JPG",
+    "width": 259,
+    "height": 385,
+    "page": "https://en.wikipedia.org/wiki/Mulan_(1998_film)"
+  },
+  "tarzan": {
+    "src": "https://upload.wikimedia.org/wikipedia/en/4/4f/Tarzan_%281999_film%29_-_theatrical_poster.jpg",
+    "width": 259,
+    "height": 383,
+    "page": "https://en.wikipedia.org/wiki/Tarzan_(1999_film)"
+  },
+  "finding-nemo": {
+    "src": "https://upload.wikimedia.org/wikipedia/en/2/29/Finding_Nemo.jpg",
+    "width": 257,
+    "height": 385,
+    "page": "https://en.wikipedia.org/wiki/Finding_Nemo"
+  },
+  "up": {
+    "src": "https://upload.wikimedia.org/wikipedia/en/0/05/Up_%282009_film%29.jpg",
+    "width": 250,
+    "height": 370,
+    "page": "https://en.wikipedia.org/wiki/Up_(2009_film)"
+  },
+  "tangled": {
+    "src": "https://upload.wikimedia.org/wikipedia/en/a/a8/Tangled_poster.jpg",
+    "width": 259,
+    "height": 384,
+    "page": "https://en.wikipedia.org/wiki/Tangled"
+  },
+  "frozen": {
+    "src": "https://upload.wikimedia.org/wikipedia/en/0/05/Frozen_%282013_film%29_poster.jpg",
+    "width": 259,
+    "height": 383,
+    "page": "https://en.wikipedia.org/wiki/Frozen_(2013_film)"
+  },
+  "inside-out": {
+    "src": "https://upload.wikimedia.org/wikipedia/en/0/0a/Inside_Out_%282015_film%29_poster.jpg",
+    "width": 220,
+    "height": 326,
+    "page": "https://en.wikipedia.org/wiki/Inside_Out"
+  },
+  "zootopia": {
+    "src": "https://upload.wikimedia.org/wikipedia/en/9/96/Zootopia_%28movie_poster%29.jpg",
+    "width": 220,
+    "height": 326,
+    "page": "https://en.wikipedia.org/wiki/Zootopia"
+  },
+  "moana": {
+    "src": "https://upload.wikimedia.org/wikipedia/en/2/26/Moana_Teaser_Poster.jpg",
+    "width": 259,
+    "height": 384,
+    "page": "https://en.wikipedia.org/wiki/Moana_(2016_film)"
+  },
+  "coco": {
+    "src": "https://upload.wikimedia.org/wikipedia/en/9/98/Coco_%282017_film%29_poster.jpg",
+    "width": 259,
+    "height": 384,
+    "page": "https://en.wikipedia.org/wiki/Coco_(2017_film)"
+  },
+  "encanto": {
+    "src": "https://upload.wikimedia.org/wikipedia/en/8/83/Encanto_poster.jpg",
+    "width": 260,
+    "height": 385,
+    "page": "https://en.wikipedia.org/wiki/Encanto"
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "name": "once-upon-a-frame",
+  "version": "1.0.0",
+  "description": "Unofficial fan-made 3D gallery of Disney and Pixar films as postcards",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "posters": "node scripts/fetch-posters.mjs"
+  },
+  "license": "ISC",
+  "dependencies": {
+    "@fontsource-variable/instrument-sans": "^5.3.1",
+    "@fontsource/homemade-apple": "^5.3.1",
+    "@fontsource/im-fell-english": "^5.3.1",
+    "three": "^0.171.0"
+  },
+  "devDependencies": {
+    "vite": "^6.4.6"
+  },
+  "type": "module",
+  "private": true
+}

@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Once Upon a Frame: an unofficial Disney film postcard gallery</title>
+    <meta name="description" content="An unofficial, fan-made 3D flight through 26 Disney and Pixar films and their posters, from Snow White (1937) to Encanto (2021). Every poster turns over into a postcard." />
+    <meta name="theme-color" content="#0b0c2a" />
+    <meta property="og:title" content="Once Upon a Frame" />
+    <meta property="og:description" content="An unofficial, fan-made 3D gallery of Disney and Pixar films as postcards." />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  </head>
+  <body>
+    <canvas id="gl" aria-hidden="true"></canvas>
+
+    <div id="loader" class="loader">
+      <p class="loader-status" aria-live="polite"><span id="loader-pct">0</span>% <span class="loader-word">gathering stardust</span></p>
+      <div class="loader-actions">
+        <button id="enter" class="btn btn-primary" disabled>Enter with sound</button>
+        <button id="enter-quiet" class="btn-text" disabled>Enter without sound</button>
+      </div>
+      <p class="loader-note">An unofficial fan project, not affiliated with Disney.</p>
+    </div>
+
+    <header class="topbar">
+      <a class="brand" href="#top" id="brand" aria-label="Once Upon a Frame, back to the beginning">
+        <svg viewBox="0 0 40 40" aria-hidden="true">
+          <circle cx="20" cy="20" r="16.5" fill="none" stroke="currentColor" stroke-width="1.4" />
+          <path d="M20 8 Q21.6 18.4 32 20 Q21.6 21.6 20 32 Q18.4 21.6 8 20 Q18.4 18.4 20 8Z" fill="#f7d98b" />
+        </svg>
+        <span class="brand-text">
+          <span class="brand-name">Once Upon a Frame</span>
+          <span class="brand-sub">Unofficial fan gallery</span>
+        </span>
+      </a>
+      <nav class="pill" aria-label="Main">
+        <button data-go="films">Films</button>
+        <span class="pill-line" aria-hidden="true"><svg viewBox="0 0 12 12"><path d="M6 0 Q6.8 5.2 12 6 Q6.8 6.8 6 12 Q5.2 6.8 0 6 Q5.2 5.2 6 0Z" /></svg></span>
+        <button data-go="about">About</button>
+        <button id="sound" class="sound" aria-pressed="false" aria-label="Sound"><i></i><i></i><i></i><i></i></button>
+      </nav>
+    </header>
+
+    <section id="hero" class="panel hero" aria-label="Introduction">
+      <h1 class="hero-title"><span class="line"><span>Once upon</span></span><span class="line"><span>a frame</span></span></h1>
+      <p class="hero-copy">A fan-made flight through a century of Disney and Pixar animation. Twenty-six films, each one a postcard you can turn over.</p>
+      <button class="scroll-cue" data-go="films"><span class="cue-line" aria-hidden="true"></span>Scroll to fly in</button>
+    </section>
+
+    <section id="collection" class="panel collection" aria-label="Films">
+      <div class="eras">
+        <p class="eras-q">What are you looking for?</p>
+        <ul id="era-list"></ul>
+      </div>
+      <article class="film">
+        <p class="film-count"><span id="film-num">1</span> of <span id="film-total">26</span></p>
+        <h2 id="film-title" class="film-title"></h2>
+        <p id="film-meta" class="film-meta"></p>
+        <p id="film-logline" class="film-logline"></p>
+        <div class="film-actions">
+          <button id="turn" class="btn btn-primary">Turn the postcard</button>
+          <a id="wiki" class="btn-text" target="_blank" rel="noopener">Read on Wikipedia</a>
+        </div>
+      </article>
+      <nav class="timeline" aria-label="Films by year"><ol id="timeline"></ol></nav>
+      <p class="hint">Scroll, swipe or use the arrow keys</p>
+    </section>
+
+    <section id="detail" class="panel detail" aria-label="Postcard">
+      <div class="detail-copy">
+        <p class="detail-from">Greetings from</p>
+        <h2 id="detail-place" class="detail-place"></h2>
+        <p id="detail-film" class="detail-film"></p>
+        <div class="film-actions">
+          <button id="flip" class="btn btn-primary">Show the poster</button>
+          <button id="close" class="btn-text">Back to the collection</button>
+        </div>
+      </div>
+      <p class="hint">Drag to turn the card. Press Esc to close.</p>
+    </section>
+
+    <section id="finale" class="panel finale" aria-label="About">
+      <div class="finale-copy">
+        <h2 class="finale-title">Every story starts with a wish</h2>
+        <p class="finale-text">Click anywhere on the stage to launch one.</p>
+        <button id="restart" class="btn-text">Back to the beginning</button>
+      </div>
+      <p class="disclaimer">Once Upon a Frame is an unofficial fan project. It is not affiliated with, endorsed by or sponsored by The Walt Disney Company or Pixar. Film titles, posters and characters belong to their owners. Poster images load from Wikipedia; the notes and descriptions are fan-written.</p>
+    </section>
+
+    <p id="live" class="sr-only" aria-live="polite"></p>
+    <noscript><p class="noscript">This gallery needs JavaScript and WebGL to run.</p></noscript>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
