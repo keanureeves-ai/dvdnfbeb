@@ -29,6 +29,42 @@
     "height": 390,
     "page": "https://en.wikipedia.org/wiki/Bambi"
   },
+  "saludos-amigos": {
+    "src": "https://upload.wikimedia.org/wikipedia/en/a/af/Saludosposter.jpg",
+    "width": 209,
+    "height": 300,
+    "page": "https://en.wikipedia.org/wiki/Saludos_Amigos"
+  },
+  "three-caballeros": {
+    "src": "https://upload.wikimedia.org/wikipedia/en/7/7b/Three_caballeros_poster.png",
+    "width": 259,
+    "height": 386,
+    "page": "https://en.wikipedia.org/wiki/The_Three_Caballeros"
+  },
+  "make-mine-music": {
+    "src": "https://upload.wikimedia.org/wikipedia/en/7/7d/Make_mine_music_poster.png",
+    "width": 246,
+    "height": 404,
+    "page": "https://en.wikipedia.org/wiki/Make_Mine_Music"
+  },
+  "fun-fancy-free": {
+    "src": "https://upload.wikimedia.org/wikipedia/en/b/b4/Funfanposter.jpg",
+    "width": 211,
+    "height": 300,
+    "page": "https://en.wikipedia.org/wiki/Fun_and_Fancy_Free"
+  },
+  "melody-time": {
+    "src": "https://upload.wikimedia.org/wikipedia/en/2/26/Melody_Time_poster.jpg",
+    "width": 257,
+    "height": 388,
+    "page": "https://en.wikipedia.org/wiki/Melody_Time"
+  },
+  "ichabod-toad": {
+    "src": "https://upload.wikimedia.org/wikipedia/en/7/77/Ichabodposter.jpg",
+    "width": 253,
+    "height": 392,
+    "page": "https://en.wikipedia.org/wiki/The_Adventures_of_Ichabod_and_Mr._Toad"
+  },
   "cinderella": {
     "src": "https://upload.wikimedia.org/wikipedia/commons/thumb/1/1d/1950_is_the_Cinderella_year.jpg/960px-1950_is_the_Cinderella_year.jpg",
     "width": 600,
@@ -89,6 +125,12 @@
     "height": 380,
     "page": "https://en.wikipedia.org/wiki/Robin_Hood_(1973_film)"
   },
+  "many-adventures-pooh": {
+    "src": "https://upload.wikimedia.org/wikipedia/en/c/c2/The_Many_Adventures_of_Winnie_the_Pooh_poster.jpg",
+    "width": 260,
+    "height": 383,
+    "page": "https://en.wikipedia.org/wiki/The_Many_Adventures_of_Winnie_the_Pooh"
+  },
   "rescuers": {
     "src": "https://upload.wikimedia.org/wikipedia/en/a/ac/Rescuersposter.jpg",
     "width": 220,
@@ -100,6 +142,12 @@
     "width": 250,
     "height": 399,
     "page": "https://en.wikipedia.org/wiki/The_Fox_and_the_Hound"
+  },
+  "black-cauldron": {
+    "src": "https://upload.wikimedia.org/wikipedia/en/0/0a/The_Black_Cauldron_poster.jpg",
+    "width": 259,
+    "height": 388,
+    "page": "https://en.wikipedia.org/wiki/The_Black_Cauldron_(film)"
   },
   "mouse-detective": {
     "src": "https://upload.wikimedia.org/wikipedia/en/a/a4/Mousedetectposter.jpg",
@@ -118,6 +166,12 @@
     "width": 220,
     "height": 326,
     "page": "https://en.wikipedia.org/wiki/The_Little_Mermaid_(1989_film)"
+  },
+  "rescuers-down-under": {
+    "src": "https://upload.wikimedia.org/wikipedia/en/0/05/Rescuersduposter.jpg",
+    "width": 253,
+    "height": 393,
+    "page": "https://en.wikipedia.org/wiki/The_Rescuers_Down_Under"
   },
   "beauty-beast": {
     "src": "https://upload.wikimedia.org/wikipedia/en/5/5e/Beauty_and_the_Beast_%281991_film%29_poster.jpg",
@@ -185,6 +239,18 @@
     "height": 383,
     "page": "https://en.wikipedia.org/wiki/Toy_Story_2"
   },
+  "fantasia-2000": {
+    "src": "https://upload.wikimedia.org/wikipedia/en/c/c5/Fantasia2000_Poster.jpg",
+    "width": 259,
+    "height": 385,
+    "page": "https://en.wikipedia.org/wiki/Fantasia_2000"
+  },
+  "dinosaur": {
+    "src": "https://upload.wikimedia.org/wikipedia/en/b/bc/Dinosaurmovieposter.jpg",
+    "width": 262,
+    "height": 379,
+    "page": "https://en.wikipedia.org/wiki/Dinosaur_(2000_film)"
+  },
   "emperors-groove": {
     "src": "https://upload.wikimedia.org/wikipedia/en/6/69/Grooveposter.jpg",
     "width": 220,
@@ -227,17 +293,35 @@
     "height": 383,
     "page": "https://en.wikipedia.org/wiki/Brother_Bear"
   },
+  "home-on-the-range": {
+    "src": "https://upload.wikimedia.org/wikipedia/en/b/b9/Homerangeposter.jpg",
+    "width": 259,
+    "height": 383,
+    "page": "https://en.wikipedia.org/wiki/Home_on_the_Range_(2004_film)"
+  },
   "incredibles": {
     "src": "https://upload.wikimedia.org/wikipedia/en/2/27/The_Incredibles_%282004_animated_feature_film%29.jpg",
     "width": 255,
     "height": 382,
     "page": "https://en.wikipedia.org/wiki/The_Incredibles"
   },
+  "chicken-little": {
+    "src": "https://upload.wikimedia.org/wikipedia/en/a/a5/Chickenlittlemcgiposter.jpg",
+    "width": 259,
+    "height": 383,
+    "page": "https://en.wikipedia.org/wiki/Chicken_Little_(2005_film)"
+  },
   "cars": {
     "src": "https://upload.wikimedia.org/wikipedia/en/3/34/Cars_2006.jpg",
     "width": 259,
     "height": 383,
     "page": "https://en.wikipedia.org/wiki/Cars_(film)"
+  },
+  "meet-the-robinsons": {
+    "src": "https://upload.wikimedia.org/wikipedia/en/d/dc/Meet_the_robinsons.jpg",
+    "width": 256,
+    "height": 379,
+    "page": "https://en.wikipedia.org/wiki/Meet_the_Robinsons"
   },
   "ratatouille": {
     "src": "https://upload.wikimedia.org/wikipedia/en/5/50/RatatouillePoster.jpg",
@@ -281,6 +365,18 @@
     "height": 384,
     "page": "https://en.wikipedia.org/wiki/Tangled"
   },
+  "cars-2": {
+    "src": "https://upload.wikimedia.org/wikipedia/en/7/7f/Cars_2_Poster.jpg",
+    "width": 259,
+    "height": 383,
+    "page": "https://en.wikipedia.org/wiki/Cars_2"
+  },
+  "winnie-pooh-2011": {
+    "src": "https://upload.wikimedia.org/wikipedia/en/e/e2/Winnie_the_Pooh_Poster.jpg",
+    "width": 259,
+    "height": 384,
+    "page": "https://en.wikipedia.org/wiki/Winnie_the_Pooh_(2011_film)"
+  },
   "brave": {
     "src": "https://upload.wikimedia.org/wikipedia/en/9/96/Brave_Poster.jpg",
     "width": 259,
@@ -292,6 +388,12 @@
     "width": 220,
     "height": 326,
     "page": "https://en.wikipedia.org/wiki/Wreck-It_Ralph"
+  },
+  "monsters-university": {
+    "src": "https://upload.wikimedia.org/wikipedia/en/2/2a/Monsters_University_poster_3.jpg",
+    "width": 250,
+    "height": 369,
+    "page": "https://en.wikipedia.org/wiki/Monsters_University"
   },
   "frozen": {
     "src": "https://upload.wikimedia.org/wikipedia/en/0/05/Frozen_%282013_film%29_poster.jpg",
@@ -311,11 +413,23 @@
     "height": 326,
     "page": "https://en.wikipedia.org/wiki/Inside_Out"
   },
+  "good-dinosaur": {
+    "src": "https://upload.wikimedia.org/wikipedia/en/8/80/The_Good_Dinosaur_poster.jpg",
+    "width": 250,
+    "height": 370,
+    "page": "https://en.wikipedia.org/wiki/The_Good_Dinosaur"
+  },
   "zootopia": {
     "src": "https://upload.wikimedia.org/wikipedia/en/9/96/Zootopia_%28movie_poster%29.jpg",
     "width": 220,
     "height": 326,
     "page": "https://en.wikipedia.org/wiki/Zootopia"
+  },
+  "finding-dory": {
+    "src": "https://upload.wikimedia.org/wikipedia/en/3/3e/Finding_Dory.jpg",
+    "width": 250,
+    "height": 370,
+    "page": "https://en.wikipedia.org/wiki/Finding_Dory"
   },
   "moana": {
     "src": "https://upload.wikimedia.org/wikipedia/en/2/26/Moana_Teaser_Poster.jpg",
@@ -323,17 +437,47 @@
     "height": 384,
     "page": "https://en.wikipedia.org/wiki/Moana_(2016_film)"
   },
+  "cars-3": {
+    "src": "https://upload.wikimedia.org/wikipedia/en/9/94/Cars_3_poster.jpg",
+    "width": 250,
+    "height": 370,
+    "page": "https://en.wikipedia.org/wiki/Cars_3"
+  },
   "coco": {
     "src": "https://upload.wikimedia.org/wikipedia/en/9/98/Coco_%282017_film%29_poster.jpg",
     "width": 259,
     "height": 384,
     "page": "https://en.wikipedia.org/wiki/Coco_(2017_film)"
   },
+  "incredibles-2": {
+    "src": "https://upload.wikimedia.org/wikipedia/en/1/1f/Incredibles_2_%282018_animated_film%29.jpg",
+    "width": 259,
+    "height": 384,
+    "page": "https://en.wikipedia.org/wiki/Incredibles_2"
+  },
+  "ralph-breaks": {
+    "src": "https://upload.wikimedia.org/wikipedia/en/0/0b/Ralph_Breaks_the_Internet_%282018_film_poster%29.png",
+    "width": 260,
+    "height": 385,
+    "page": "https://en.wikipedia.org/wiki/Ralph_Breaks_the_Internet"
+  },
+  "toy-story-4": {
+    "src": "https://upload.wikimedia.org/wikipedia/en/4/4c/Toy_Story_4_poster.jpg",
+    "width": 220,
+    "height": 326,
+    "page": "https://en.wikipedia.org/wiki/Toy_Story_4"
+  },
   "frozen-2": {
     "src": "https://upload.wikimedia.org/wikipedia/en/8/89/Frozen_II_%282019_animated_film%29.jpg",
     "width": 250,
     "height": 370,
     "page": "https://en.wikipedia.org/wiki/Frozen_2"
+  },
+  "onward": {
+    "src": "https://upload.wikimedia.org/wikipedia/en/0/03/Onward_poster.jpg",
+    "width": 220,
+    "height": 326,
+    "page": "https://en.wikipedia.org/wiki/Onward_(film)"
   },
   "soul": {
     "src": "https://upload.wikimedia.org/wikipedia/en/3/39/Soul_%282020_film%29_poster.jpg",
@@ -365,6 +509,18 @@
     "height": 370,
     "page": "https://en.wikipedia.org/wiki/Turning_Red"
   },
+  "lightyear": {
+    "src": "https://upload.wikimedia.org/wikipedia/en/f/f9/Lightyear_%28film%29_poster.jpg",
+    "width": 258,
+    "height": 382,
+    "page": "https://en.wikipedia.org/wiki/Lightyear_(film)"
+  },
+  "strange-world": {
+    "src": "https://upload.wikimedia.org/wikipedia/en/f/fe/Strange_World_poster.jpg",
+    "width": 220,
+    "height": 331,
+    "page": "https://en.wikipedia.org/wiki/Strange_World_(film)"
+  },
   "elemental": {
     "src": "https://upload.wikimedia.org/wikipedia/en/4/4d/Elemental_final_poster.jpg",
     "width": 260,
@@ -389,10 +545,34 @@
     "height": 384,
     "page": "https://en.wikipedia.org/wiki/Moana_2"
   },
+  "elio": {
+    "src": "https://upload.wikimedia.org/wikipedia/en/4/4e/Elio_film_poster.jpg",
+    "width": 259,
+    "height": 384,
+    "page": "https://en.wikipedia.org/wiki/Elio_(film)"
+  },
   "zootopia-2": {
     "src": "https://upload.wikimedia.org/wikipedia/en/6/6a/Zootopia_2_%282025_film%29.jpg",
     "width": 259,
     "height": 384,
     "page": "https://en.wikipedia.org/wiki/Zootopia_2"
+  },
+  "hoppers": {
+    "src": "https://upload.wikimedia.org/wikipedia/en/6/6c/Hoppers_film_poster.jpg",
+    "width": 260,
+    "height": 385,
+    "page": "https://en.wikipedia.org/wiki/Hoppers_(film)"
+  },
+  "toy-story-5": {
+    "src": "https://upload.wikimedia.org/wikipedia/en/0/08/Toy_Story_5_poster.jpg",
+    "width": 260,
+    "height": 385,
+    "page": "https://en.wikipedia.org/wiki/Toy_Story_5"
+  },
+  "hexed": {
+    "src": "https://upload.wikimedia.org/wikipedia/en/7/72/Hexed_poster.jpg",
+    "width": 260,
+    "height": 385,
+    "page": "https://en.wikipedia.org/wiki/Hexed_(2026_film)"
   }
 }

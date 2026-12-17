@@ -1,10 +1,14 @@
 # Once Upon a Frame
 
-An unofficial concept for an interactive gallery of 66 Disney and Pixar films, from *Snow White and the Seven Dwarfs* (1937) to *Zootopia 2* (2025). You fly through the films in release order. Each one is a glass postcard showing the film's poster, and every postcard turns over, takes a message and can be downloaded.
+An unofficial concept for an interactive gallery of 96 Disney and Pixar films, from *Snow White and the Seven Dwarfs* (1937) to *Hexed* (2026). You fly through the films in release order. Each one is a glass postcard showing the film's poster, and every postcard turns over, takes a message and can be downloaded.
 
-The site includes a proposal page (`#/proposal`) that pitches the idea to The Walt Disney Company.
+Around the gallery sits a small brand site: a history of Walt Disney and the company (`#/story`), a guide to the programs Disney runs with links to their official websites (`#/programs`), a full-screen menu (`#/menu`), and a proposal page (`#/proposal`) that pitches the idea to The Walt Disney Company.
 
-> Unofficial concept. Not affiliated with, endorsed by or sponsored by The Walt Disney Company or Pixar. Film titles, posters and characters belong to their owners. Poster images are loaded from Wikipedia at runtime and are not stored in this repository. Notes and descriptions are fan-written.
+The site stays clearly unofficial. It uses no Disney logos, has no forms, and can't sign anyone up, sell anything or take bookings: the programs page sends visitors to Disney's own websites for that.
+
+> Unofficial concept. Not affiliated with, endorsed by or sponsored by The Walt Disney Company or Pixar. Film titles, posters and characters belong to their owners. Poster images are loaded from Wikipedia at runtime and are not stored in this repository. Notes, descriptions and the history are fan-written.
+>
+> The three photos in `public/story/` come from Wikimedia Commons: Walt Disney in 1946 (public domain), the 1928 *Steamboat Willie* poster (public domain) and Sleeping Beauty Castle in 2024 by Parksfan1955 (CC0). Credits are shown on the pages.
 
 ## What's in it
 
@@ -13,13 +17,16 @@ The site includes a proposal page (`#/proposal`) that pitches the idea to The Wa
 - **The collection:** one card per film. The card in focus swings to the centre and dissolves in with a glowing edge, glitches on arrival, and sets off its own particles: snow for *Frozen*, lanterns for *Tangled*, balloons for *Up*, bubbles for *The Little Mermaid* and so on.
 - **Postcards:** click the card (or "Turn the postcard") to fly it forward and flip it. Each back is drawn live: airmail border in the film's colours, a stamp with a period-appropriate value, a postmark, and a handwritten note "from" a place in the film. Drag to turn it.
 - **Write your own:** add a To, a message and a From to any postcard. The 3D card redraws as you type, and Download / Share produce a PNG of the poster and the back side by side.
+- **The Disney story:** Walt's life from Chicago to Disneyland, Roy and Walt Disney World, 26 moments from 1923 to 2026 (several fly you to the film's postcard), and the family of studios.
+- **Programs:** parks and resorts, Disney+, Disney Cruise Line, D23, the College Program, Disney Institute, Make-A-Wish, the Conservation Fund, the Archives and more, each with a short description and a link to its official website.
+- **Menu:** a full-screen menu with every page and feature.
 - **Index:** every film as a poster grid, with search (title, year, director, place), studio and era filters, favourites, stamped films and "Surprise me". Press `/` to open it.
 - **Passport:** stay on a film for a moment to collect its stamp. Stamps are grouped by era, with milestones along the way.
 - **Favourites and sharing:** a heart on each film, and a share button that uses the system share sheet or copies a link.
 - **Tour mode:** the gallery plays by itself, opening a postcard every few films. Any key or tap stops it. Made for demos, kiosks and screens.
-- **Links:** the address follows the view, so any film can be shared: `#/film/<id>`, `#/index`, `#/passport`, `#/proposal`, `#/tour`, `#/wishes`.
+- **Links:** the address follows the view, so any film can be shared: `#/film/<id>`, `#/index`, `#/passport`, `#/story`, `#/programs`, `#/menu`, `#/proposal`, `#/tour`, `#/wishes`.
 - **The stage:** a mirrored floor, columns of light and fireworks wherever you click.
-- **Navigation:** scroll, swipe, arrow keys, an era menu, a year timeline with decade marks, and a top bar with Films / Wishes, Index, Passport, Proposal and sound. There's also a custom cursor with a stardust trail, optional synthesized sound (no audio files), and layouts for both desktop and phone.
+- **Navigation:** scroll, swipe, arrow keys, an era menu, a year timeline with decade marks, and a top bar with Films / Wishes, Story, Programs, Passport, Menu and sound. There's also a custom cursor with a stardust trail, optional synthesized sound (no audio files), and layouts for both desktop and phone.
 
 Favourites, stamps and written postcards are kept in the visitor's own browser (`localStorage`). Nothing is sent anywhere.
 
@@ -45,6 +52,10 @@ NODE_USE_ENV_PROXY=1 npm run posters   # the env var is only needed behind a pro
 ```
 
 The page's counts (films, eras, years) come from the data, so they update on their own. If a poster fails to load, the card shows painted fallback art in the film's colours and retries once.
+
+## Editing the story and programs
+
+The history lives in `src/data/story.js` and the programs in `src/data/programs.js`. Each is a plain list, so a new milestone or program is one entry. A milestone with a `film` id gets a "See the postcard" button.
 
 ## The proposal page
 

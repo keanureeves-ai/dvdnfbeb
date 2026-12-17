@@ -4,7 +4,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>Once Upon a Frame: an unofficial Disney film postcard gallery</title>
-    <meta name="description" content="An unofficial concept: a 3D flight through 66 Disney and Pixar films, from Snow White (1937) to Zootopia 2 (2025). Every poster turns over into a postcard you can write on, keep and share." />
+    <meta name="description" content="An unofficial fan concept: a 3D flight through 96 Disney and Pixar films, from Snow White (1937) to Hexed (2026), plus the story of Walt Disney and a guide to Disney’s programs. Every poster turns over into a postcard you can write on, keep and share." />
     <meta name="theme-color" content="#0b0c2a" />
     <meta property="og:title" content="Once Upon a Frame" />
     <meta property="og:description" content="An unofficial concept: a century of Disney and Pixar animation as postcards you can fly through, turn over and write on." />
@@ -23,6 +23,11 @@
       <symbol id="i-search" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6" /><path d="m15 15 5 5" /></g></symbol>
       <symbol id="i-dice" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.6"><rect x="4" y="4" width="16" height="16" rx="4" /></g><g fill="currentColor"><circle cx="9" cy="9" r="1.4" /><circle cx="15" cy="15" r="1.4" /><circle cx="15" cy="9" r="1.4" /><circle cx="9" cy="15" r="1.4" /></g></symbol>
       <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor" /></symbol>
+      <symbol id="i-book" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M12 6.5C10 5 7.2 4.6 4 5v13c3.2-.4 6 0 8 1.5 2-1.5 4.8-1.9 8-1.5V5c-3.2-.4-6 0-8 1.5Z" /><path d="M12 6.5v13" /></g></symbol>
+      <symbol id="i-ticket" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M4 7h16v3a2 2 0 0 0 0 4v3H4v-3a2 2 0 0 0 0-4z" /><path d="M14.5 7v10" stroke-dasharray="1.6 1.8" /></g></symbol>
+      <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 8h16M4 12h11M4 16h16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" /></symbol>
+      <symbol id="i-out" viewBox="0 0 24 24"><path d="M8 16 16 8M9.5 8H16v6.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" /></symbol>
+      <symbol id="i-info" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="12" r="8.5" /><path d="M12 11v5.5" /></g><circle cx="12" cy="7.8" r="1.1" fill="currentColor" /></symbol>
     </svg>
 
     <canvas id="gl" aria-hidden="true"></canvas>
@@ -53,20 +58,22 @@
           <span class="pill-line" aria-hidden="true"><svg><use href="#i-star" /></svg></span>
           <button data-go="about">Wishes</button>
         </nav>
-        <button id="open-index" class="tool" data-sheet="index" aria-label="Index of all films"><svg aria-hidden="true"><use href="#i-grid" /></svg><span class="tool-text">Index</span></button>
+        <button id="open-story" class="tool tool-page" data-sheet="story" aria-label="The Disney story"><svg aria-hidden="true"><use href="#i-book" /></svg><span class="tool-text">Story</span></button>
+        <button id="open-programs" class="tool tool-page" data-sheet="programs" aria-label="Programs"><svg aria-hidden="true"><use href="#i-ticket" /></svg><span class="tool-text">Programs</span></button>
         <button id="open-passport" class="tool" data-sheet="passport" aria-label="Passport"><svg aria-hidden="true"><use href="#i-stamp" /></svg><span id="passport-count" class="badge">0</span></button>
-        <button id="open-proposal" class="tool tool-accent" data-sheet="proposal" aria-label="The proposal"><svg aria-hidden="true"><use href="#i-doc" /></svg><span class="tool-text">Proposal</span></button>
+        <button id="open-menu" class="tool tool-accent" data-sheet="menu" aria-label="Menu" aria-haspopup="dialog"><svg aria-hidden="true"><use href="#i-menu" /></svg><span class="tool-text">Menu</span></button>
         <button id="sound" class="tool sound" aria-pressed="false" aria-label="Sound"><i></i><i></i><i></i><i></i></button>
       </div>
     </header>
 
     <section id="hero" class="panel hero" aria-label="Introduction">
       <h1 class="hero-title"><span class="line"><span>Once upon</span></span><span class="line"><span>a frame</span></span></h1>
-      <p class="hero-copy">A century of Disney and Pixar animation, reimagined as a place you can fly through. <span data-stat="words">Sixty-six</span> films, each one a postcard you can turn over, write on and keep.</p>
+      <p class="hero-copy">A century of Disney and Pixar animation, reimagined as a place you can fly through. <span data-stat="words">Ninety-six</span> films, each one a postcard you can turn over, write on and keep.</p>
       <div class="hero-actions">
         <button class="scroll-cue" data-go="films"><span class="cue-line" aria-hidden="true"></span>Scroll to fly in</button>
+        <button class="btn-text" data-sheet="story">The Disney story</button>
+        <button class="btn-text" data-sheet="programs">Programs</button>
         <button class="btn-text" data-act="tour">Start the tour</button>
-        <button class="btn-text" data-sheet="proposal">Read the proposal</button>
       </div>
     </section>
 
@@ -76,7 +83,7 @@
         <ul id="era-list"></ul>
       </div>
       <article class="film">
-        <p class="film-count"><span id="film-num">1</span> of <span id="film-total">66</span><span class="dot" aria-hidden="true">·</span><span id="film-era"></span><span id="film-stamp" class="film-stamp" hidden><svg aria-hidden="true"><use href="#i-stamp" /></svg>Stamp collected</span></p>
+        <p class="film-count"><span id="film-num">1</span> of <span id="film-total">96</span><span class="dot" aria-hidden="true">·</span><span id="film-era"></span><span id="film-stamp" class="film-stamp" hidden><svg aria-hidden="true"><use href="#i-stamp" /></svg>Stamp collected</span></p>
         <h2 id="film-title" class="film-title"></h2>
         <p id="film-meta" class="film-meta"></p>
         <p id="film-logline" class="film-logline"></p>
@@ -173,7 +180,7 @@
           <button class="sheet-close" data-close aria-label="Close the passport"><svg aria-hidden="true"><use href="#i-close" /></svg></button>
         </header>
         <h2 id="passport-title" class="sheet-title">Stamps collected</h2>
-        <p class="sheet-sub"><b id="passport-n">0</b> of <span data-stat="films">66</span>. Stay on a film for a moment to collect its stamp.</p>
+        <p class="sheet-sub"><b id="passport-n">0</b> of <span data-stat="films">96</span>. Stay on a film for a moment to collect its stamp.</p>
         <div class="progress" aria-hidden="true"><span id="passport-bar"></span></div>
         <div id="passport-eras" class="passport-eras"></div>
         <footer class="sheet-foot">
@@ -196,9 +203,9 @@
         </div>
         <div class="marquee" aria-hidden="true"><div id="marquee-track" class="marquee-track"></div></div>
         <ul class="pp-stats">
-          <li><b data-stat="films">66</b><span>films</span></li>
-          <li><b data-stat="eras">7</b><span>eras</span></li>
-          <li><b data-stat="years">88</b><span>years of animation</span></li>
+          <li><b data-stat="films">96</b><span>films</span></li>
+          <li><b data-stat="eras">8</b><span>eras</span></li>
+          <li><b data-stat="years">89</b><span>years of animation</span></li>
           <li><b>0</b><span>apps to install</span></li>
         </ul>
 
@@ -216,11 +223,12 @@
           <div>
             <h3>What a visitor can do</h3>
             <ul class="pp-grid">
-              <li><h4>Fly through the films</h4><p>Scroll, swipe or use the keys to travel from <span data-stat="first">Snow White</span> to <span data-stat="last">Zootopia 2</span>. Every film has its own colours, particles and sound.</p></li>
+              <li><h4>Fly through the films</h4><p>Scroll, swipe or use the keys to travel from <span data-stat="first">Snow White</span> to <span data-stat="last">Hexed</span>. Every film has its own colours, particles and sound.</p></li>
               <li><h4>Turn the postcard</h4><p>Every poster flips over into a handwritten postcard with a stamp, a postmark and an address.</p></li>
               <li><h4>Write their own</h4><p>Visitors write a message on any postcard, then download it or share it as an image.</p></li>
               <li><h4>Fill a passport</h4><p>Staying on a film collects its stamp. Complete an era, then all of them.</p></li>
               <li><h4>Find any film</h4><p>Search by title, year, director or place, filter by studio and era, and keep favourites.</p></li>
+              <li><h4>Learn the story</h4><p>A short history of Walt, Roy and the company, and a guide to Disney’s programs that links to each official site.</p></li>
               <li><h4>Make a wish</h4><p>At the end of the journey, every click on the stage launches a firework.</p></li>
             </ul>
           </div>
@@ -280,6 +288,62 @@
         </section>
 
         <p class="pp-disclaimer">This is an unsolicited concept by an independent creator. It is not affiliated with, endorsed by or sponsored by The Walt Disney Company or Pixar. Film titles, posters and characters belong to their owners. Posters here load from Wikipedia for demonstration only, and the notes and descriptions are fan-written.</p>
+      </div>
+    </section>
+
+    <!-- The Disney story -->
+    <section id="story" class="sheet sheet-read" role="dialog" aria-modal="true" aria-labelledby="story-title" hidden>
+      <div class="sheet-inner">
+        <header class="sheet-head">
+          <p class="kicker">The Disney story</p>
+          <button class="sheet-close" data-close aria-label="Close the Disney story"><svg aria-hidden="true"><use href="#i-close" /></svg></button>
+        </header>
+        <div class="pp-hero">
+          <h2 id="story-title" class="pp-title">A hundred years of once upon a time</h2>
+          <p id="story-lede" class="pp-lede"></p>
+        </div>
+        <div id="story-body"></div>
+      </div>
+    </section>
+
+    <!-- Programs -->
+    <section id="programs" class="sheet sheet-read" role="dialog" aria-modal="true" aria-labelledby="programs-title" hidden>
+      <div class="sheet-inner">
+        <header class="sheet-head">
+          <p class="kicker">Programs</p>
+          <button class="sheet-close" data-close aria-label="Close programs"><svg aria-hidden="true"><use href="#i-close" /></svg></button>
+        </header>
+        <div class="pp-hero">
+          <h2 id="programs-title" class="pp-title">What Disney does today</h2>
+          <p class="pp-lede">Parks, ships, streaming, learning, giving and remembering: a fan’s guide to the programs Disney runs, with a link to each one’s official website.</p>
+        </div>
+        <div id="programs-body"></div>
+      </div>
+    </section>
+
+    <!-- Menu -->
+    <section id="menu" class="sheet sheet-menu" role="dialog" aria-modal="true" aria-labelledby="menu-title" hidden>
+      <div class="sheet-inner">
+        <header class="sheet-head">
+          <p id="menu-title" class="kicker">Menu</p>
+          <button class="sheet-close" data-close aria-label="Close the menu"><svg aria-hidden="true"><use href="#i-close" /></svg></button>
+        </header>
+        <nav class="menu-nav" aria-label="Site">
+          <ol>
+            <li><button data-go="films"><span class="mn">01</span><span class="ml">Films</span><span class="md">Fly through all <span data-stat="films">96</span></span></button></li>
+            <li><button data-sheet="index"><span class="mn">02</span><span class="ml">Index</span><span class="md">Search every film</span></button></li>
+            <li><button data-sheet="story"><span class="mn">03</span><span class="ml">The Disney story</span><span class="md">Walt, Roy and a hundred years</span></button></li>
+            <li><button data-sheet="programs"><span class="mn">04</span><span class="ml">Programs</span><span class="md">Parks, streaming, learning and giving</span></button></li>
+            <li><button data-sheet="passport"><span class="mn">05</span><span class="ml">Passport</span><span class="md">The stamps you have collected</span></button></li>
+            <li><button data-act="write"><span class="mn">06</span><span class="ml">Write a postcard</span><span class="md">Download it or share it</span></button></li>
+            <li><button data-act="tour"><span class="mn">07</span><span class="ml">Tour</span><span class="md">Sit back and watch</span></button></li>
+            <li><button data-sheet="proposal"><span class="mn">08</span><span class="ml">The proposal</span><span class="md">Why this belongs with Disney</span></button></li>
+          </ol>
+        </nav>
+        <footer class="menu-foot">
+          <p>Once Upon a Frame is an unofficial fan site. It is not affiliated with, endorsed by or sponsored by The Walt Disney Company or Pixar, and it can’t sign you up, sell you anything or take bookings. Film posters load from Wikipedia.</p>
+          <a class="btn btn-ghost ext" href="https://www.disney.com/" target="_blank" rel="noopener noreferrer">Disney’s official website<svg aria-hidden="true"><use href="#i-out" /></svg><span class="sr-only"> (opens in a new tab)</span></a>
+        </footer>
       </div>
     </section>
 

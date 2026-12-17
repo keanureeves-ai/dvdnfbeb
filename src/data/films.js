@@ -6,12 +6,13 @@
 
 export const ERAS = [
   { id: 'golden', name: 'Golden Age', range: '1937–1942' },
+  { id: 'wartime', name: 'Wartime', range: '1942–1949' },
   { id: 'silver', name: 'Silver Age', range: '1950–1967' },
   { id: 'bronze', name: 'Bronze Age', range: '1970–1988' },
   { id: 'renaissance', name: 'Renaissance', range: '1989–1999' },
   { id: 'experimental', name: 'Experimental', range: '2000–2008' },
-  { id: 'revival', name: 'Revival', range: '2009–2025' },
-  { id: 'pixar', name: 'Pixar', range: '1995–2024' },
+  { id: 'revival', name: 'Revival', range: '2009–2026' },
+  { id: 'pixar', name: 'Pixar', range: '1995–2026' },
 ];
 
 export const STUDIOS = {
@@ -54,6 +55,48 @@ export const FILMS = [
     place: 'the Forest Meadow', fx: 'leaves', palette: ['#F0A24E', '#8DB050', '#F5E6C8'],
     logline: 'A young deer grows up through the seasons of the forest.',
     note: 'Spring came early this year. Met a rabbit who talks too much and a skunk who is honestly lovely.',
+  },
+  {
+    id: 'saludos-amigos', title: 'Saludos Amigos', year: 1942, era: 'wartime',
+    directors: 'Norman Ferguson (supervising)', wiki: 'Saludos Amigos',
+    place: 'Rio de Janeiro', fx: 'confetti', palette: ['#2BB673', '#FFD23F', '#1E90FF'],
+    logline: 'Walt Disney and his artists tour South America, and Donald Duck meets a samba-loving parrot named José Carioca.',
+    note: 'Met a parrot called José who knows every samba in Rio. Donald cannot keep up. Sending sunshine!',
+  },
+  {
+    id: 'three-caballeros', title: 'The Three Caballeros', year: 1944, era: 'wartime',
+    directors: 'Norman Ferguson (supervising)', wiki: 'The Three Caballeros',
+    place: 'Baía', fx: 'confetti', palette: ['#E8463A', '#F5B700', '#2E86DE'],
+    logline: 'Donald Duck opens his birthday presents and is swept off to Brazil and Mexico with José Carioca and Panchito.',
+    note: 'Three birds, one serape, no sleep at all. Panchito brought fireworks. Wish you were here, amigo!',
+  },
+  {
+    id: 'make-mine-music', title: 'Make Mine Music', year: 1946, era: 'wartime',
+    directors: 'Jack Kinney, Clyde Geronimi and others', wiki: 'Make Mine Music',
+    place: 'the Mudville ballpark', fx: 'orbs', palette: ['#5DADE2', '#F1948A', '#F7DC6F'],
+    logline: 'Ten musical segments: Peter and the Wolf, Casey at the Bat, a romance between two hats, and a whale who longs to sing opera.',
+    note: 'Mighty Casey stepped up to the plate and... well, there is no joy in Mudville. The music was lovely, though.',
+  },
+  {
+    id: 'fun-fancy-free', title: 'Fun and Fancy Free', year: 1947, era: 'wartime',
+    directors: 'Jack Kinney, Bill Roberts, Hamilton Luske & William Morgan', wiki: 'Fun and Fancy Free',
+    place: 'the Giant’s castle', fx: 'leaves', palette: ['#58D68D', '#F4D03F', '#AF7AC5'],
+    logline: 'Jiminy Cricket hosts two tales: a circus bear runs off to the wild, and Mickey, Donald and Goofy climb a beanstalk.',
+    note: 'Climbed a beanstalk with Mickey, Donald and Goofy. The giant can turn into a pink bunny, apparently. Keep the harp safe!',
+  },
+  {
+    id: 'melody-time', title: 'Melody Time', year: 1948, era: 'wartime',
+    directors: 'Clyde Geronimi, Wilfred Jackson, Jack Kinney & Hamilton Luske', wiki: 'Melody Time',
+    place: 'Johnny Appleseed’s orchard', fx: 'petals', palette: ['#EC7063', '#F5B041', '#48C9B0'],
+    logline: 'Seven songs set to animation, from Johnny Appleseed’s orchard to Pecos Bill’s Texas and a bumblebee lost in a boogie-woogie.',
+    note: 'Planted an apple seed today, just like Johnny. A little tugboat waved at me on the way home!',
+  },
+  {
+    id: 'ichabod-toad', title: 'The Adventures of Ichabod and Mr. Toad', short: 'Ichabod and Mr. Toad', year: 1949, era: 'wartime',
+    directors: 'Jack Kinney, Clyde Geronimi & James Algar', wiki: 'The Adventures of Ichabod and Mr. Toad',
+    place: 'Toad Hall', fx: 'leaves', palette: ['#D35400', '#7DCEA0', '#F0E68C'],
+    logline: 'Two classic tales: a motorcar-mad toad in England, and a schoolmaster riding home through Sleepy Hollow.',
+    note: 'Mr. Toad bought another motorcar. Then another. Riding home through Sleepy Hollow tonight, wish me luck!',
   },
   {
     id: 'cinderella', title: 'Cinderella', year: 1950, era: 'silver',
@@ -126,6 +169,13 @@ export const FILMS = [
     note: 'Robbing from the rich again. Prince John is furious. The archery tournament disguise worked beautifully.',
   },
   {
+    id: 'many-adventures-pooh', title: 'The Many Adventures of Winnie the Pooh', short: 'Many Adventures of Pooh', year: 1977, era: 'bronze',
+    directors: 'John Lounsbery & Wolfgang Reitherman', wiki: 'The Many Adventures of Winnie the Pooh',
+    place: 'the Hundred Acre Wood', fx: 'leaves', palette: ['#F4B400', '#E74C3C', '#82C46C'],
+    logline: 'Three featurettes about a bear of very little brain and his friends in the Hundred Acre Wood.',
+    note: 'Pooh is stuck in Rabbit’s front door again. We are reading him a story while we wait. Bring honey.',
+  },
+  {
     id: 'rescuers', title: 'The Rescuers', year: 1977, era: 'bronze',
     directors: 'Wolfgang Reitherman, John Lounsbery & Art Stevens', wiki: 'The Rescuers',
     place: 'Devil’s Bayou', fx: 'embers', palette: ['#C6FF6B', '#FFE07A', '#74E6D8'],
@@ -138,6 +188,13 @@ export const FILMS = [
     place: 'the Widow’s Farm', fx: 'leaves', palette: ['#FF9A2E', '#D9483B', '#FFD166'],
     logline: 'A fox cub and a hound puppy become best friends, then grow up on opposite sides.',
     note: 'My best friend is a hound. Everyone says that isn’t allowed. We said forever, and we meant it.',
+  },
+  {
+    id: 'black-cauldron', title: 'The Black Cauldron', year: 1985, era: 'bronze',
+    directors: 'Ted Berman & Richard Rich', wiki: 'The Black Cauldron (film)',
+    place: 'Prydain', fx: 'embers', palette: ['#2ECC71', '#8E44AD', '#1B2631'],
+    logline: 'An assistant pig-keeper races the Horned King to a cauldron that can raise an army of the dead.',
+    note: 'Our pig Hen Wen can see the future. She says it is spooky. Gurgi ate all my apples. Not scared at all, really.',
   },
   {
     id: 'mouse-detective', title: 'The Great Mouse Detective', year: 1986, era: 'bronze',
@@ -159,6 +216,13 @@ export const FILMS = [
     place: 'Atlantica', fx: 'bubbles', palette: ['#2FD3C6', '#FF5A6E', '#7B5CFF'],
     logline: 'A mermaid princess trades her voice for a chance at life on land. The film that started the Disney Renaissance.',
     note: 'Collected forty-two forks this week. Trading my voice for legs seemed like a good deal at the time.',
+  },
+  {
+    id: 'rescuers-down-under', title: 'The Rescuers Down Under', year: 1990, era: 'renaissance',
+    directors: 'Hendel Butoy & Mike Gabriel', wiki: 'The Rescuers Down Under',
+    place: 'the Australian Outback', fx: 'sand', palette: ['#E67E22', '#F7DC6F', '#5DADE2'],
+    logline: 'Bernard and Bianca fly to Australia to save a boy and a giant golden eagle from a poacher.',
+    note: 'Flew Albatross Air Lines to the Outback. The landing was memorable. Saw a golden eagle as big as a house!',
   },
   {
     id: 'beauty-beast', title: 'Beauty and the Beast', year: 1991, era: 'renaissance',
@@ -238,6 +302,20 @@ export const FILMS = [
     note: 'Woody got taken by a collector. We crossed a highway under traffic cones. Turns out he is famous.',
   },
   {
+    id: 'fantasia-2000', title: 'Fantasia 2000', year: 1999, era: 'renaissance',
+    directors: 'Hendel Butoy, Eric Goldberg and others', wiki: 'Fantasia 2000',
+    place: 'the sky over the Pines of Rome', fx: 'stars', palette: ['#2E86C1', '#F5B041', '#A569BD'],
+    logline: 'The concert returns: flying whales, a flamingo with a yo-yo, Gershwin’s New York, and Mickey’s sorcery once more.',
+    note: 'Saw humpback whales flying above the clouds tonight. The orchestra did not miss a note.',
+  },
+  {
+    id: 'dinosaur', title: 'Dinosaur', year: 2000, era: 'experimental',
+    directors: 'Ralph Zondag & Eric Leighton', wiki: 'Dinosaur (2000 film)',
+    place: 'the Nesting Grounds', fx: 'sand', palette: ['#C0392B', '#F39C12', '#7DCEA0'],
+    logline: 'An iguanodon raised by lemurs leads a herd across a desert after a meteor shower.',
+    note: 'Walking with a herd of very large, very hungry dinosaurs. The lemurs say we are nearly at the Nesting Grounds.',
+  },
+  {
     id: 'emperors-groove', title: 'The Emperor’s New Groove', year: 2000, era: 'experimental',
     directors: 'Mark Dindal', wiki: 'The Emperor\'s New Groove',
     place: 'Kuzco’s Palace', fx: 'leaves', palette: ['#7ED957', '#FFD166', '#B57BFF'],
@@ -287,6 +365,13 @@ export const FILMS = [
     note: 'Woke up as a bear. A talkative cub is guiding me to the mountain where the lights touch the earth.',
   },
   {
+    id: 'home-on-the-range', title: 'Home on the Range', year: 2004, era: 'experimental',
+    directors: 'Will Finn & John Sanford', wiki: 'Home on the Range (2004 film)',
+    place: 'Patch of Heaven', fx: 'leaves', palette: ['#E59866', '#F7DC6F', '#5DADE2'],
+    logline: 'Three dairy cows set out to catch a yodelling cattle rustler and save their farm.',
+    note: 'Three cows, one bounty, and a villain who yodels. The farm is called Patch of Heaven and it truly is.',
+  },
+  {
     id: 'incredibles', title: 'The Incredibles', year: 2004, era: 'pixar',
     directors: 'Brad Bird', wiki: 'The Incredibles',
     place: 'Nomanisan Island', fx: 'embers', palette: ['#FF4E3A', '#FFB347', '#FFE07A'],
@@ -294,11 +379,25 @@ export const FILMS = [
     note: 'Back in the hero business, secretly. My wife found out. The baby has abilities. No capes, ever.',
   },
   {
+    id: 'chicken-little', title: 'Chicken Little', year: 2005, era: 'experimental',
+    directors: 'Mark Dindal', wiki: 'Chicken Little (2005 film)',
+    place: 'Oakey Oaks', fx: 'stars', palette: ['#F4D03F', '#E74C3C', '#5DADE2'],
+    logline: 'A small chicken who once said the sky was falling has to warn his town again, and this time it is aliens.',
+    note: 'A piece of the sky fell on Oakey Oaks again. Nobody believes me. Honestly, check the sky.',
+  },
+  {
     id: 'cars', title: 'Cars', year: 2006, era: 'pixar',
     directors: 'John Lasseter', wiki: 'Cars (film)',
     place: 'Radiator Springs', fx: 'sand', palette: ['#FF4E3A', '#FFB347', '#FFE07A'],
     logline: 'A hotshot race car gets stranded in a forgotten desert town and learns what really matters.',
     note: 'Stuck in a tiny town off Route 66 repaving the road. The rusty tow truck is my best friend now. Slowing down is nice.',
+  },
+  {
+    id: 'meet-the-robinsons', title: 'Meet the Robinsons', year: 2007, era: 'experimental',
+    directors: 'Stephen Anderson', wiki: 'Meet the Robinsons',
+    place: 'the Robinsons’ house of tomorrow', fx: 'orbs', palette: ['#5DADE2', '#F1C40F', '#E74C3C'],
+    logline: 'A young inventor is whisked into the future, where he meets a very strange and very loving family.',
+    note: 'Took a time machine to the future. Everyone here has a gadget and dinner involves a meatball cannon. Keep moving forward!',
   },
   {
     id: 'ratatouille', title: 'Ratatouille', year: 2007, era: 'pixar',
@@ -350,6 +449,20 @@ export const FILMS = [
     note: 'First time out of the tower in eighteen years. The lanterns were even better up close. I carry a frying pan now.',
   },
   {
+    id: 'cars-2', title: 'Cars 2', year: 2011, era: 'pixar',
+    directors: 'John Lasseter', wiki: 'Cars 2',
+    place: 'the World Grand Prix', fx: 'confetti', palette: ['#C0392B', '#2E86C1', '#F4D03F'],
+    logline: 'Lightning McQueen races in the World Grand Prix while Mater gets mistaken for a spy.',
+    note: 'Mater is a secret agent now, apparently. Tokyo was wonderful. The wasabi was not pistachio ice cream.',
+  },
+  {
+    id: 'winnie-pooh-2011', title: 'Winnie the Pooh', year: 2011, era: 'revival',
+    directors: 'Stephen Anderson & Don Hall', wiki: 'Winnie the Pooh (2011 film)',
+    place: 'Pooh Corner', fx: 'butterflies', palette: ['#F5B041', '#D35400', '#AED6F1'],
+    logline: 'Pooh looks for honey and for Eeyore’s missing tail, while his friends hunt a creature called the Backson.',
+    note: 'Owl says a Backson took Christopher Robin. We dug a trap. We all fell in it. Still no honey.',
+  },
+  {
     id: 'brave', title: 'Brave', year: 2012, era: 'pixar',
     directors: 'Mark Andrews & Brenda Chapman', wiki: 'Brave (2012 film)',
     place: 'DunBroch', fx: 'embers', palette: ['#4DD6FF', '#9FE6FF', '#FF4E3A'],
@@ -362,6 +475,13 @@ export const FILMS = [
     place: 'Niceland', fx: 'confetti', palette: ['#FF5D73', '#FFD23F', '#3EC1F3'],
     logline: 'A video-game villain tired of being the bad guy jumps between arcade games to prove himself.',
     note: 'Thirty years as the bad guy. Went game-jumping to win a medal. Met a glitchy racer in a candy world.',
+  },
+  {
+    id: 'monsters-university', title: 'Monsters University', year: 2013, era: 'pixar',
+    directors: 'Dan Scanlon', wiki: 'Monsters University',
+    place: 'Monsters University', fx: 'orbs', palette: ['#1F7A8C', '#7CB342', '#F4D03F'],
+    logline: 'Long before Monsters, Inc., Mike and Sulley were rivals at college, both determined to become top scarers.',
+    note: 'Joined Oozma Kappa. We are the worst team in the Scare Games and I love them.',
   },
   {
     id: 'frozen', title: 'Frozen', year: 2013, era: 'revival',
@@ -385,11 +505,25 @@ export const FILMS = [
     note: 'Busy day at the console. Joy drove, mostly. Sadness touched a memory she wasn’t supposed to.',
   },
   {
+    id: 'good-dinosaur', title: 'The Good Dinosaur', year: 2015, era: 'pixar',
+    directors: 'Peter Sohn', wiki: 'The Good Dinosaur',
+    place: 'Clawtooth Mountain', fx: 'leaves', palette: ['#7FB069', '#3D9970', '#F2C14E'],
+    logline: 'In a world where the asteroid missed, a young Apatosaurus makes an unlikely friend: a human boy.',
+    note: 'Lost by the river. My friend Spot does not talk, but he howls at the moon with me.',
+  },
+  {
     id: 'zootopia', title: 'Zootopia', year: 2016, era: 'revival',
     directors: 'Byron Howard & Rich Moore', wiki: 'Zootopia',
     place: 'Zootopia', fx: 'orbs', palette: ['#2EC4B6', '#FF9F1C', '#7B61FF'],
     logline: 'A rookie bunny cop and a con-artist fox team up to crack a case in a city of animals.',
     note: 'Big city, small apartment. First day on the force and they gave me parking duty. Met a fox. Suspicious.',
+  },
+  {
+    id: 'finding-dory', title: 'Finding Dory', year: 2016, era: 'pixar',
+    directors: 'Andrew Stanton', wiki: 'Finding Dory',
+    place: 'the Marine Life Institute', fx: 'bubbles', palette: ['#1E88E5', '#FFC107', '#AB47BC'],
+    logline: 'Dory remembers something about her family and swims across the ocean to find them.',
+    note: 'Just keep swimming! Met an octopus with seven tentacles who does not like anyone. He is my best friend.',
   },
   {
     id: 'moana', title: 'Moana', year: 2016, era: 'revival',
@@ -399,6 +533,13 @@ export const FILMS = [
     note: 'The ocean picked me, apparently. Sailing past the reef with a demigod and a chicken. Send snacks.',
   },
   {
+    id: 'cars-3', title: 'Cars 3', year: 2017, era: 'pixar',
+    directors: 'Brian Fee', wiki: 'Cars 3',
+    place: 'Thunder Hollow', fx: 'sand', palette: ['#D32F2F', '#FBC02D', '#1976D2'],
+    logline: 'Facing a new generation of racers, Lightning McQueen trains with a young technician called Cruz Ramirez.',
+    note: 'Ended up in a demolition derby at Thunder Hollow. Cruz won. Do not tell anyone.',
+  },
+  {
     id: 'coco', title: 'Coco', year: 2017, era: 'pixar',
     directors: 'Lee Unkrich', wiki: 'Coco (2017 film)',
     place: 'the Land of the Dead', fx: 'petals', palette: ['#FF9F1C', '#FF3D8B', '#8E44FF'],
@@ -406,11 +547,39 @@ export const FILMS = [
     note: 'Followed a bridge of marigold petals and ended up somewhere unexpected. Everyone here is a skeleton. Great music.',
   },
   {
+    id: 'incredibles-2', title: 'Incredibles 2', year: 2018, era: 'pixar',
+    directors: 'Brad Bird', wiki: 'Incredibles 2',
+    place: 'Municiberg', fx: 'embers', palette: ['#D32F2F', '#212121', '#FFC107'],
+    logline: 'Helen goes back to hero work while Bob stays home with the kids, including a baby with seventeen powers.',
+    note: 'Jack-Jack fought a raccoon in the garden. The raccoon lost. Edna says hello, darling.',
+  },
+  {
+    id: 'ralph-breaks', title: 'Ralph Breaks the Internet', year: 2018, era: 'revival',
+    directors: 'Rich Moore & Phil Johnston', wiki: 'Ralph Breaks the Internet',
+    place: 'the Internet', fx: 'orbs', palette: ['#E74C3C', '#3498DB', '#F1C40F'],
+    logline: 'Ralph and Vanellope travel through the Wi-Fi to save her arcade game, and get lost in the internet.',
+    note: 'Rode a search bar across the internet today. Vanellope wants to stay forever. I just want to go home.',
+  },
+  {
+    id: 'toy-story-4', title: 'Toy Story 4', year: 2019, era: 'pixar',
+    directors: 'Josh Cooley', wiki: 'Toy Story 4',
+    place: 'the Second Chance Antiques shop', fx: 'balloons', palette: ['#1E88E5', '#FBC02D', '#E53935'],
+    logline: 'Woody takes a homemade toy called Forky on a road trip, and finds Bo Peep again.',
+    note: 'Forky keeps trying to jump into the bin. Found Bo at the carnival. She is doing great.',
+  },
+  {
     id: 'frozen-2', title: 'Frozen II', year: 2019, era: 'revival',
     directors: 'Chris Buck & Jennifer Lee', wiki: 'Frozen II',
     place: 'the Enchanted Forest', fx: 'leaves', palette: ['#FF9A2E', '#B57BFF', '#9FE6FF'],
     logline: 'Elsa follows a mysterious voice north to uncover the truth about Arendelle’s past.',
     note: 'Followed a voice into an enchanted forest. The wind spirit stole my scarf. The snowman is having a thoughtful week.',
+  },
+  {
+    id: 'onward', title: 'Onward', year: 2020, era: 'pixar',
+    directors: 'Dan Scanlon', wiki: 'Onward (film)',
+    place: 'New Mushroomton', fx: 'pixie', palette: ['#7E57C2', '#26A69A', '#FFB74D'],
+    logline: 'Two elf brothers have one day to bring back their late father, but the spell only brings back half of him.',
+    note: 'On a quest with my brother. We have half a dad, one spell and a very old van called Guinevere.',
   },
   {
     id: 'soul', title: 'Soul', year: 2020, era: 'pixar',
@@ -448,6 +617,20 @@ export const FILMS = [
     note: 'Whenever I get too excited I turn into a giant red panda. Mom is handling it badly. Concert tickets secured!',
   },
   {
+    id: 'lightyear', title: 'Lightyear', year: 2022, era: 'pixar',
+    directors: 'Angus MacLane', wiki: 'Lightyear (film)',
+    place: 'T’Kani Prime', fx: 'stars', palette: ['#7CB342', '#6A1B9A', '#ECEFF1'],
+    logline: 'The story of the space ranger who inspired the toy.',
+    note: 'To infinity and beyond! Stranded on a strange planet with a robot cat called Sox. He is a very good cat.',
+  },
+  {
+    id: 'strange-world', title: 'Strange World', year: 2022, era: 'revival',
+    directors: 'Don Hall', wiki: 'Strange World (film)',
+    place: 'the world below Avalonia', fx: 'bubbles', palette: ['#E91E63', '#FF9800', '#00BCD4'],
+    logline: 'Three generations of explorers travel deep beneath their land to save the plant that powers it.',
+    note: 'Went underground with the Clades. The plants down here are pink and some of them have opinions.',
+  },
+  {
     id: 'elemental', title: 'Elemental', year: 2023, era: 'pixar',
     directors: 'Peter Sohn', wiki: 'Elemental (2023 film)',
     place: 'Element City', fx: 'embers', palette: ['#FF6B2E', '#4DD6FF', '#FFD45E'],
@@ -476,11 +659,39 @@ export const FILMS = [
     note: 'Back on the water with a new crew. Our ancestors left a call to answer, past the edge of every map.',
   },
   {
+    id: 'elio', title: 'Elio', year: 2025, era: 'pixar',
+    directors: 'Madeline Sharafian, Domee Shi & Adrian Molina', wiki: 'Elio (film)',
+    place: 'the Communiverse', fx: 'stars', palette: ['#3949AB', '#00BCD4', '#FF7043'],
+    logline: 'A boy who dreams of aliens is beamed up and mistaken for Earth’s leader.',
+    note: 'Got beamed up! Everyone here thinks I am the leader of Earth. I have been nodding a lot.',
+  },
+  {
     id: 'zootopia-2', title: 'Zootopia 2', year: 2025, era: 'revival',
     directors: 'Jared Bush & Byron Howard', wiki: 'Zootopia 2',
     place: 'Zootopia', fx: 'orbs', palette: ['#2EC4B6', '#FF9F1C', '#6BCB77'],
     logline: 'Judy Hopps and Nick Wilde are back on the beat, with a new case that leads deep into the city.',
     note: 'Back on the beat with my partner. A brand-new case is taking us into parts of the city we have never seen.',
+  },
+  {
+    id: 'hoppers', title: 'Hoppers', year: 2026, era: 'pixar',
+    directors: 'Daniel Chong', wiki: 'Hoppers (film)',
+    place: 'the beaver pond', fx: 'leaves', palette: ['#8D6E63', '#43A047', '#4FC3F7'],
+    logline: 'An animal-loving student moves her mind into a robotic beaver to talk to animals and save their home.',
+    note: 'I am a robot beaver now. Long story. The animals are planning something big. Save the pond!',
+  },
+  {
+    id: 'toy-story-5', title: 'Toy Story 5', year: 2026, era: 'pixar',
+    directors: 'Andrew Stanton', wiki: 'Toy Story 5',
+    place: 'Bonnie’s room', fx: 'confetti', palette: ['#E53935', '#1E88E5', '#FDD835'],
+    logline: 'Jessie, Woody, Buzz and the gang meet their newest rival: Lilypad, a tablet that has become Bonnie’s favourite.',
+    note: 'Bonnie got a tablet called Lilypad. It glows, it talks, it never sleeps. Jessie has a plan. Yee-haw!',
+  },
+  {
+    id: 'hexed', title: 'Hexed', year: 2026, era: 'revival',
+    directors: 'Jason Hand & Fawn Veerasunthorn', wiki: 'Hexed (2026 film)',
+    place: 'Hexe', fx: 'pixie', palette: ['#7B3FE4', '#2EC4B6', '#FF6B9D'],
+    logline: 'A girl discovers she has magical powers and is drawn into Hexe, a hidden world of witches.',
+    note: 'Turns out I am a witch. Hexe has broom traffic and very strict librarians. Home for dinner, probably.',
   },
 ].map((f) => ({ ...f, studio: f.era === 'pixar' ? 'pixar' : 'disney' }));
 

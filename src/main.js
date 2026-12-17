@@ -21,6 +21,8 @@ import { Sound } from './ui/audio.js';
 import { Cursor } from './ui/cursor.js';
 import { store } from './ui/store.js';
 import { toast } from './ui/toast.js';
+import { renderStory, renderPrograms } from './ui/pages.js';
+import { STORY } from './data/story.js';
 
 const N = FILMS.length;
 const MAX = N + 1; // 0 hero, 1..N films, N+1 stage
@@ -33,9 +35,9 @@ const STUDIO_SHORT = { disney: 'Disney Animation', pixar: 'Pixar' };
 const ERA_NAME = Object.fromEntries(ERAS.map((e) => [e.id, e.name]));
 const BASE_TITLE = document.title;
 
-// ---------- Hash routes: #/film/<id>, #/index, #/passport, #/proposal, #/tour, #/wishes ----------
+// ---------- Hash routes: #/film/<id>, #/index, #/passport, #/proposal, #/story, #/programs, #/menu, #/tour, #/wishes ----------
 function parseHash(h) {
-  const m = /^#\/(film|index|passport|proposal|tour|wishes)(?:\/([\w-]+))?\/?$/.exec(h || '');
+  const m = /^#\/(film|index|passport|proposal|story|programs|menu|tour|wishes)(?:\/([\w-]+))?\/?$/.exec(h || '');
   if (!m) return { kind: null };
   if (m[1] === 'film') {
     const film = FILMS.findIndex((f) => f.id === m[2]);
@@ -71,7 +73,7 @@ scene.add(keyLight);
 
 const manager = new THREE.LoadingManager();
 const nebula = new Nebula();
-const stars = new Starfield({ zFrom: 30, zTo: cardZ(N - 1) - 70, count: mobile ? 3800 : 7000, pixelRatio: PR });
+const stars = new Starfield({ zFrom: 30, zTo: cardZ(N - 1) - 70, count: mobile ? 5000 : 9500, pixelRatio: PR });
 const emblem = new Emblem({ envMap, pixelRatio: PR });
 const swarm = new IntroSwarm({ count: mobile ? 2800 : 4400, pixelRatio: PR });
 const deck = new Deck({ films: FILMS, posters, manager, envMap, pixelRatio: PR, mobile });
@@ -214,7 +216,16 @@ ERAS.forEach((era) => {
 {
   const li = document.createElement('li');
   const b = document.createElement('button');
-  b.className = 'era-surprise';
+  b.className = 'era-extra era-all';
+  b.innerHTML = `<svg aria-hidden="true"><use href="#i-grid"/></svg><span>All ${N} films</span>`;
+  b.addEventListener('click', () => openSheet('index', b));
+  li.appendChild(b);
+  ui.eras.appendChild(li);
+}
+{
+  const li = document.createElement('li');
+  const b = document.createElement('button');
+  b.className = 'era-extra era-surprise';
   b.innerHTML = '<svg aria-hidden="true"><use href="#i-dice"/></svg><span>Surprise me</span>';
   b.addEventListener('click', () => surprise());
   li.appendChild(b);
@@ -378,10 +389,6 @@ ui.flip.addEventListener('click', flipDetail);
 $('#close').addEventListener('click', closeDetail);
 $('#restart').addEventListener('click', () => scroll.goTo(0));
 $('#brand').addEventListener('click', (e) => { e.preventDefault(); if (deck.detail.open) closeDetail(); scroll.goTo(0); });
-$$('[data-go]').forEach((b) => b.addEventListener('click', () => {
-  if (deck.detail.open) closeDetail();
-  scroll.goTo(b.dataset.go === 'about' ? MAX : 1);
-}));
 
 // ---------- Write your own postcard ----------
 let writing = false;
@@ -485,8 +492,25 @@ $('#save').addEventListener('click', () => downloadPostcard(deck.detail.index));
 $('#w-download').addEventListener('click', () => downloadPostcard(deck.detail.index));
 $('#w-share').addEventListener('click', () => sharePostcard(deck.detail.index));
 
-// ---------- Sheets: index, passport, proposal ----------
-const sheets = { index: $('#index'), passport: $('#passport'), proposal: $('#proposal') };
+// ---------- Sheets: index, passport, proposal, story, programs, menu ----------
+const sheets = {
+  index: $('#index'),
+  passport: $('#passport'),
+  proposal: $('#proposal'),
+  story: $('#story'),
+  programs: $('#programs'),
+  menu: $('#menu'),
+};
+const rendered = new Set();
+function renderOnce(name) {
+  if (rendered.has(name)) return;
+  rendered.add(name);
+  if (name === 'story') {
+    $('#story-lede').textContent = STORY.lede;
+    renderStory($('#story-body'), FILMS);
+  }
+  if (name === 'programs') renderPrograms($('#programs-body'));
+}
 const backdrop = [canvas, $('#loader'), $('.topbar'), ui.tourbar];
 let sheet = null;
 let sheetName = '';
@@ -496,15 +520,18 @@ function openSheet(name, opener) {
   const el = sheets[name];
   if (!el || !entered) return;
   if (sheet === el) return;
+  // Moving from one sheet to another (say, the menu to the story) sends focus back to the first opener.
+  const from = opener && opener.closest && opener.closest('.sheet') ? sheetOpener : opener || document.activeElement;
   if (sheet) closeSheet(false);
   if (deck.detail.open) closeDetail();
   stopTour();
   if (name === 'index') renderIndex();
   if (name === 'passport') renderPassport();
   if (name === 'proposal') fillProposal();
+  renderOnce(name);
   sheet = el;
   sheetName = name;
-  sheetOpener = opener || document.activeElement;
+  sheetOpener = from;
   el.hidden = false;
   el.scrollTop = 0;
   requestAnimationFrame(() => el.classList.add('is-open'));
@@ -532,6 +559,19 @@ document.addEventListener('click', (e) => {
   const opener = e.target.closest('[data-sheet]');
   if (opener) { openSheet(opener.dataset.sheet, opener); return; }
   if (e.target.closest('[data-close]')) { closeSheet(); return; }
+  const go = e.target.closest('[data-go]');
+  if (go) {
+    closeSheet(false);
+    if (deck.detail.open) closeDetail();
+    scroll.goTo(go.dataset.go === 'about' ? MAX : 1);
+    return;
+  }
+  const film = e.target.closest('[data-film]');
+  if (film) {
+    const i = FILMS.findIndex((f) => f.id === film.dataset.film);
+    if (i >= 0) flyTo(i);
+    return;
+  }
   const act = e.target.closest('[data-act]');
   if (act && act.dataset.act === 'tour') startTour();
   if (act && act.dataset.act === 'write') writeFromAnywhere();
