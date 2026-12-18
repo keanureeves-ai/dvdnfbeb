@@ -409,6 +409,7 @@ a { color: inherit; }
 
 /* Finale */
 .finale { display: flex; flex-direction: column; justify-content: space-between; padding: var(--edge); padding-top: 22vh; }
+.finale > * { position: relative; } /* above the panel's shade, not under it */
 .finale-copy { max-width: 560px; }
 .finale-title { margin: 0 0 14px; font-family: var(--display); font-weight: 400; font-size: clamp(44px, 6vw, 100px); line-height: 0.95; text-wrap: balance; }
 .finale-text { margin: 0 0 22px; font-size: 17px; opacity: 0.8; }
@@ -877,6 +878,62 @@ a { color: inherit; }
 }
 @media (max-height: 860px) and (min-width: 761px) {
   .eras { display: none; }
+}
+
+/* 3D tilt: sheet cards lean toward the pointer (angles set by src/ui/tilt.js) */
+.tile-art,
+.stamp,
+.pg-card,
+.st-studios .pp-cards li { --rx: 0deg; --ry: 0deg; }
+.stamp,
+.pg-card,
+.st-studios .pp-cards li { position: relative; }
+.tile:hover .tile-art,
+.tile:focus-visible .tile-art { transform: perspective(700px) translateY(-6px) rotateX(var(--rx)) rotateY(var(--ry)) rotate(-1deg); }
+.stamp:hover { transform: perspective(520px) translateY(-3px) rotateX(var(--rx)) rotateY(var(--ry)); }
+.stamp.is-got:hover,
+.stamps li:nth-child(even) .stamp.is-got:hover { transform: perspective(520px) translateY(-4px) rotateX(var(--rx)) rotateY(var(--ry)) scale(1.04); }
+.pg-card,
+.st-studios .pp-cards li { transform: perspective(1100px) rotateX(var(--rx)) rotateY(var(--ry)); transition: transform 0.6s var(--ease), border-color 0.4s var(--ease); }
+.tile-art.is-tilting,
+.stamp.is-tilting,
+.pg-card.is-tilting,
+.st-studios .pp-cards li.is-tilting { transition-duration: 0.14s; }
+.pg-card.is-tilting,
+.st-studios .pp-cards li.is-tilting { border-color: color-mix(in srgb, var(--ivory) 26%, transparent); }
+.tile-art::after,
+.stamp::after,
+.pg-card::after,
+.st-studios .pp-cards li::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: radial-gradient(circle at var(--gx, 50%) var(--gy, 0%), rgba(255, 255, 255, 0.3), rgba(255, 255, 255, 0) 58%);
+  mix-blend-mode: overlay;
+  opacity: 0;
+  transition: opacity 0.5s var(--ease);
+}
+.pg-card::after,
+.st-studios .pp-cards li::after { background: radial-gradient(circle at var(--gx, 50%) var(--gy, 0%), rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0) 50%); mix-blend-mode: normal; }
+.is-tilting::after { opacity: 1; }
+
+/* Story pictures swing up into place as they scroll in, where the browser can tie animation to scrolling */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .st-wide img,
+    .st-timeline figure img {
+      animation: swing-in linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 40%;
+    }
+    .st-timeline figure img { --rot: 1.5deg; }
+  }
+}
+@keyframes swing-in {
+  from { transform: perspective(900px) translateY(36px) rotateX(16deg) rotate(var(--rot, 0deg)) scale(0.96); opacity: 0.35; }
+  to { transform: perspective(900px) translateY(0) rotateX(0) rotate(var(--rot, 0deg)) scale(1); opacity: 1; }
 }
 
 @media (prefers-reduced-motion: reduce) {

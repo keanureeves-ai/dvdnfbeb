@@ -5,15 +5,18 @@ import '@fontsource/homemade-apple';
 import './style.css';
 
 import * as THREE from 'three';
-import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { FILMS, ERAS } from './data/films.js';
 import posters from './data/posters.json';
 import { PITCH } from './config.js';
 import { Deck, cardZ } from './gl/cards.js';
 import { Emblem, IntroSwarm } from './gl/emblem.js';
-import { Nebula, Starfield } from './gl/sky.js';
+import { Nebula, Starfield, NearDust } from './gl/sky.js';
 import { Stage } from './gl/stage.js';
 import { Post } from './gl/post.js';
+import { FilmEnvironment } from './gl/env.js';
+import { Scenery, landscapeFor } from './gl/scenery.js';
+import { HeroOrbit } from './gl/orbit.js';
+import { PosterWall } from './gl/wall.js';
 import { clamp, lerp, easeInOut, easeOut, damp } from './gl/glsl.js';
 import { composePostcard } from './textures/postcard.js';
 import { Scroll } from './ui/scroll.js';
@@ -22,6 +25,7 @@ import { Cursor } from './ui/cursor.js';
 import { store } from './ui/store.js';
 import { toast } from './ui/toast.js';
 import { renderStory, renderPrograms } from './ui/pages.js';
+import { initTilt } from './ui/tilt.js';
 import { STORY } from './data/story.js';
 
 const N = FILMS.length;
@@ -65,8 +69,11 @@ renderer.toneMappingExposure = 1.05;
 
 const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(40, window.innerWidth / window.innerHeight, 0.1, 400);
-const pmrem = new THREE.PMREMGenerator(renderer);
-const envMap = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+// Reflections take the colours of the film in focus (re-baked when the view settles).
+const env = new FilmEnvironment(renderer);
+const envMap = env.texture;
+const BRAND_PALETTE = ['#5b4bff', '#ff7eb6', '#ffd27a'];
+const FINALE_PALETTE = ['#b266ff', '#ff7eb6', '#ffd27a'];
 scene.add(new THREE.AmbientLight('#6670b0', 0.7));
 const keyLight = new THREE.PointLight('#ffffff', 26, 16, 2);
 scene.add(keyLight);
@@ -74,17 +81,32 @@ scene.add(keyLight);
 const manager = new THREE.LoadingManager();
 const nebula = new Nebula();
 const stars = new Starfield({ zFrom: 30, zTo: cardZ(N - 1) - 70, count: mobile ? 5000 : 9500, pixelRatio: PR });
+const gl = renderer.getContext();
+const nearDust = new NearDust({ count: mobile ? 36 : 60, pixelRatio: PR, maxSize: gl.getParameter(gl.ALIASED_POINT_SIZE_RANGE)[1] || 64 });
 const emblem = new Emblem({ envMap, pixelRatio: PR });
 const swarm = new IntroSwarm({ count: mobile ? 2800 : 4400, pixelRatio: PR });
-const deck = new Deck({ films: FILMS, posters, manager, envMap, pixelRatio: PR, mobile });
+const deck = new Deck({ films: FILMS, posters, manager, envMap, pixelRatio: PR, mobile, light: keyLight });
 const STAGE_Z = cardZ(N - 1) - 18;
 const stage = new Stage({ z: STAGE_Z, envMap, pixelRatio: PR, mobile });
-scene.add(nebula.mesh, stars.points, emblem.group, swarm.points, deck.group, stage.group);
-const post = new Post(renderer, scene, camera, { mobile });
+const scenery = new Scenery({ mobile });
+// Every poster on a curved wall behind the finale stage
+const wall = new PosterWall({ films: FILMS, posters, deck, mobile });
+stage.group.add(wall.group);
+// Film cards riding the hero star's orbit
+const ORBIT_FILMS = ['snow-white', 'cinderella', 'jungle-book', 'little-mermaid', 'lion-king', 'toy-story', 'frozen', 'coco'];
+const orbit = new HeroOrbit({ deck, indices: ORBIT_FILMS.map((id) => FILMS.findIndex((f) => f.id === id)).filter((i) => i >= 0) });
+scene.add(nebula.mesh, scenery.group, stars.mesh, nearDust.points, emblem.group, orbit.group, swarm.points, deck.group, stage.group);
+env.track(scene);
+// Depth of field is on for desktops; ?quality=low turns it off, ?quality=high
+// forces it on (phones included). It also turns itself off on slow machines.
+const QUALITY = new URLSearchParams(location.search).get('quality');
+const post = new Post(renderer, scene, camera, { mobile, dof: QUALITY === 'high' || (QUALITY !== 'low' && !mobile) });
 post.setSize(window.innerWidth, window.innerHeight);
+stars.setSize(renderer);
 
 // The intro waits for the first posters (and a linked film's) only; the rest stream in.
 const startFilm = startRoute.kind === 'film' ? startRoute.film : 0;
+scenery.warm(landscapeFor(FILMS[startFilm])); // painted while the loader shows
 for (const i of new Set([0, 1, 2, startFilm - 1, startFilm, startFilm + 1])) {
   if (i >= 0 && i < N) deck.loadPoster(i, true);
 }
@@ -96,6 +118,7 @@ FILMS.forEach((f) => {
 const scroll = new Scroll(MAX);
 const sound = new Sound();
 const cursor = new Cursor();
+initTilt();
 stage.fireworks.onBurst = () => sound.pop();
 
 // ---------- Layout ----------
@@ -137,6 +160,7 @@ window.addEventListener('resize', () => {
   const h = window.innerHeight;
   renderer.setSize(w, h);
   post.setSize(w, h);
+  stars.setSize(renderer);
   camera.aspect = w / h;
   camera.updateProjectionMatrix();
   computeLayout();
@@ -827,6 +851,7 @@ fontsDone.then(() => { deck.fontsReady = true; });
 Promise.race([Promise.all([texturesDone, fontsDone]), timeout]).then(() => {
   ready = true;
   loadedFrac = 1;
+  orbit.load();
 });
 
 function enter(withSound) {
@@ -891,6 +916,10 @@ window.addEventListener('pointermove', (e) => {
 
 function pick() {
   raycaster.setFromCamera(ndc, camera);
+  if (scroll.current < 0.6) {
+    const o = raycaster.intersectObjects(orbit.hits(), false)[0];
+    if (o) return o;
+  }
   const targets = deck.hits.filter((m) => m.userData.card.holder.visible && (m.userData.card.reveal > 0.6 || deck.detail.index === m.userData.card.i));
   const hit = raycaster.intersectObjects(targets, false)[0];
   return hit || null;
@@ -922,8 +951,10 @@ function tap() {
   }
   const s = scroll.current;
   if (s > N + 0.5) {
-    // Launch a firework toward the tapped point on a plane in the stage.
     raycaster.setFromCamera(ndc, camera);
+    const wi = wall.pick(raycaster);
+    if (wi >= 0) { wall.setHover(-1); scroll.goTo(wi + 1); return; }
+    // Launch a firework toward the tapped point on a plane in the stage.
     const plane = new THREE.Plane(new THREE.Vector3(0, 0, 1), -(STAGE_Z - 1.5));
     const pt = new THREE.Vector3();
     if (raycaster.ray.intersectPlane(plane, pt)) stage.launch(clamp(pt.x - stage.group.position.x, -7, 7), clamp(pt.y, 0.2, 3.8));
@@ -988,11 +1019,29 @@ let flashEnter = 0;
 let heroShift = 0;
 const camPos = new THREE.Vector3();
 const lookAt = new THREE.Vector3();
+const anchor = new THREE.Vector3(); // where the camera would be without the dolly zoom
+const TAN20 = Math.tan(THREE.MathUtils.degToRad(20));
+let fovKick = 0;
+let wallFocus = 0;
 let finaleCue = false;
+let envWant = null;
+let envSince = 0;
+let envBakedAt = -10;
+let warmedAt = 0;
+let textRectAt = -1;
 let autoFireworkAt = 0;
 let dwell = 0;
 let dwellFilm = -1;
 let writeT = 0;
+
+// The box around some of a panel's text, in CSS pixels (null if not laid out)
+function textBox(panel, selectors) {
+  const rects = selectors.map((q) => panel.querySelector(q)?.getBoundingClientRect()).filter((r) => r && r.width);
+  return rects.length ? {
+    left: Math.min(...rects.map((r) => r.left)), right: Math.max(...rects.map((r) => r.right)),
+    top: Math.min(...rects.map((r) => r.top)), bottom: Math.max(...rects.map((r) => r.bottom)),
+  } : null;
+}
 
 function cameraFor(S) {
   const L = layout;
@@ -1012,8 +1061,36 @@ function cameraFor(S) {
   lookAt.set(camPos.x, camPos.y - (S > N ? (S - N) * L.finaleTilt : 0), camPos.z - 10);
 }
 
+// A couple of seconds after entering, measure the frame time once; if the
+// machine is struggling, drop the depth of field.
+const perf = { samples: [], from: 0, done: QUALITY === 'high' || !post.dofOn };
+function watchPerf(rawDt, time) {
+  if (perf.done || !entered || document.hidden) return;
+  if (!perf.from) { perf.from = time + 2; return; }
+  if (time < perf.from) return;
+  perf.samples.push(rawDt);
+  if (perf.samples.length >= 150 || (time - perf.from > 4 && perf.samples.length >= 20)) {
+    const sorted = perf.samples.slice().sort((a, b) => a - b);
+    if (sorted[sorted.length >> 1] > 1 / 45) post.setDof(false);
+    perf.done = true;
+  }
+}
+
+// What the lens is focused on: the emblem, the card in front, the open
+// postcard, or the stage.
+function focusDistance(S, push) {
+  const L = layout;
+  let f;
+  if (S < 1) f = lerp(Math.max(camera.position.z, 1), L.dist, easeInOut(clamp(S, 0, 1)));
+  else if (S <= N) f = L.dist;
+  else f = lerp(L.dist, camera.position.z - STAGE_Z, easeInOut(clamp(S - N, 0, 1)));
+  if (wallFocus > 0.001) f = lerp(f, wall.distanceFrom(camera.position), easeInOut(wallFocus));
+  return lerp(f, L.detailDist - push, easeInOut(clamp(deck.detail.t, 0, 1)));
+}
+
 function frame() {
-  const dt = Math.min(clock.getDelta(), 1 / 20);
+  const rawDt = clock.getDelta();
+  const dt = Math.min(rawDt, 1 / 20);
   const time = clock.elapsedTime;
   const S = scroll.update(dt);
   const v = scroll.velocity;
@@ -1028,7 +1105,18 @@ function frame() {
   cameraFor(S);
   const par = reduced ? 0 : 1 - detailT;
   camera.position.set(camPos.x + mouseSmooth.x * 0.3 * par, camPos.y + mouseSmooth.y * 0.18 * par, camPos.z);
-  camera.lookAt(lookAt.x + mouseSmooth.x * 0.12 * par, lookAt.y + mouseSmooth.y * 0.08 * par, lookAt.z);
+  anchor.copy(camera.position);
+  // Dolly zoom: as a postcard opens, the lens widens while the camera moves in,
+  // so the card keeps its size and the world behind it falls away.
+  const dolly = reduced ? 0 : easeInOut(clamp(detailT, 0, 1));
+  const fovD = 40 + 20 * dolly;
+  const push = L.detailDist * (1 - TAN20 / Math.tan(THREE.MathUtils.degToRad(fovD / 2)));
+  // ...and the lens kicks a little wider at speed.
+  fovKick = damp(fovKick, reduced ? 0 : clamp((Math.abs(v) - 0.6) * 1.2, 0, 4.5), 5, dt);
+  const fov = fovD + fovKick * (1 - dolly);
+  if (Math.abs(camera.fov - fov) > 1e-4) { camera.fov = fov; camera.updateProjectionMatrix(); }
+  camera.position.z -= push;
+  camera.lookAt(lookAt.x + mouseSmooth.x * 0.12 * par, lookAt.y + mouseSmooth.y * 0.08 * par, lookAt.z - push);
 
   // Loading progress drives the swarm
   shownPct = damp(shownPct, ready ? 1 : loadedFrac * 0.92, 3, dt);
@@ -1044,8 +1132,16 @@ function frame() {
   // Scene pieces
   emblem.group.visible = S < 1.15;
   if (emblem.group.visible) emblem.update(time, dt, mouseSmooth);
+  if ((S < 0.5 || S > N - 0.2) && time - textRectAt > 0.5) {
+    // Where the page text is, so the orbiting cards can step around it and
+    // the poster wall can sit back behind it
+    textRectAt = time;
+    if (S < 0.5) orbit.setTextRect(textBox(ui.hero, ['.hero-title', '.hero-copy', '.hero-actions']));
+    else wall.setTextRect(textBox(ui.finale, ['.finale-title', '.finale-text', '.film-actions']));
+  }
+  orbit.update({ time: reduced ? 0 : time, dt, emblem, camera, amount: emblem.group.visible ? emblem.appear * (1 - clamp(S / 0.35, 0, 1)) : 0 });
   swarm.update(time, dt);
-  stars.update(time, v);
+  stars.update(time, dt, reduced ? 0 : v);
   deck.streamPosters(scroll.target - 1, S - 1, v);
   // On phones the card moves up and shrinks while a message is being written.
   writeT = damp(writeT, writing && L.mobile ? 1 : 0, 5, dt);
@@ -1053,10 +1149,12 @@ function frame() {
   L.detailDist = lerp(L.detailDist0, 13, writeT);
   deck.group.visible = S > 0.15 && S < N + 0.95;
   if (deck.group.visible) {
-    deck.update({ p: S - 1, time, dt, camera, mouse: mouseSmooth, velocity: v, layout: L });
+    deck.update({ p: S - 1, time, dt, camera, anchor, mouse: mouseSmooth, velocity: v, layout: L });
   }
   const stageAmt = clamp((S - (N - 0.6)) / 1.2, 0, 1);
   stage.update(time, dt, mouseSmooth, stageAmt);
+  wall.update({ time, dt, near: S > N - 6 || scroll.target > N - 6, amount: stageAmt, camera });
+  wallFocus = damp(wallFocus, wall.hover >= 0 ? 1 : 0, 2.5, dt);
   nebula.update(time, camera, dt, detailT);
 
   // Key light rides along with the focused card
@@ -1066,6 +1164,30 @@ function frame() {
 
   // Panels
   const inCollection = S > 0.55 && S < N + 0.45;
+  const dustAlpha = reduced ? 0 : heroShift * (L.mobile ? 0.13 : 0.16) * (1 - detailT * 0.85) / (1 + Math.max(Math.abs(v) - 2, 0) * 0.35);
+  nearDust.update(time, dt, camPos, dustAlpha, inCollection ? filmColors[fi] : null);
+
+  // Era landscapes on the horizon. The land only changes once the flight slows,
+  // so a long jump does not paint every era on the way.
+  if (inCollection && Math.abs(v) < 1.2) scenery.setLand(landscapeFor(FILMS[fi]));
+  scenery.update({
+    origin: camPos, aspect: camera.aspect, progress: S, mouse: mouseSmooth, tint: filmColors[fi], dt,
+    amount: clamp((S - 0.45) / 0.5, 0, 1) * (1 - clamp((S - (N - 0.3)) / 0.6, 0, 1)),
+  });
+  if (settled && Math.abs(v) < 0.05 && time - warmedAt > 1 && inCollection) {
+    // While idle, paint the lands a few films either side, one at a time.
+    warmedAt = time;
+    const near = [landscapeFor(FILMS[Math.min(N - 1, fi + 5)]), landscapeFor(FILMS[Math.max(0, fi - 5)])];
+    scenery.warm(near.find((l) => !scenery.cache.has(l)));
+  }
+
+  // Re-colour the reflections once the view has settled on something new.
+  const envKey = inCollection && active >= 0 ? FILMS[active].id : S > N + 0.5 ? 'finale' : 'brand';
+  if (envKey !== envWant) { envWant = envKey; envSince = time; }
+  if (envKey !== env.key && time - envSince > 0.35 && Math.abs(v) < 0.3 && time - envBakedAt > (L.mobile ? 1.2 : 0.4)) {
+    env.bake(envKey === 'brand' ? BRAND_PALETTE : envKey === 'finale' ? FINALE_PALETTE : FILMS[active].palette, envKey);
+    envBakedAt = time;
+  }
   if (entered && inCollection) setActive(fi);
   deck.streamBacks(active, settled && Math.abs(v) < 0.3);
   setPanel(ui.hero, entered && S < 0.4);
@@ -1119,7 +1241,15 @@ function frame() {
       card.hoverTarget = 1;
       card.mouse.copy(hit.uv);
       cursor.setLabel(deck.detail.open ? 'Turn' : card.i === active ? 'Open' : 'Visit');
-    } else cursor.setLabel(S > N + 0.5 && !deck.detail.open && !sheet && overCanvas ? 'Wish' : '');
+    } else if (S > N + 0.5 && !deck.detail.open && !sheet && overCanvas) {
+      raycaster.setFromCamera(ndc, camera);
+      const wi = wall.pick(raycaster);
+      wall.setHover(wi);
+      cursor.setLabel(wi >= 0 ? filmName(FILMS[wi]) : 'Wish');
+    } else {
+      wall.setHover(-1);
+      cursor.setLabel('');
+    }
   }
   cursor.update();
 
@@ -1127,7 +1257,8 @@ function frame() {
   flashEnter *= Math.exp(-dt * 2.2);
   const ring = S > 0.1 && S < 0.98 ? Math.exp(-Math.pow(camera.position.z / 0.9, 2)) * 0.5 : 0;
   const flash = reduced ? Math.min(flashEnter, 0.2) : Math.max(flashEnter, ring);
-  post.render(time, reduced ? 0 : v, flash);
+  watchPerf(rawDt, time);
+  post.render(time, reduced ? 0 : v, flash, focusDistance(S, push));
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);

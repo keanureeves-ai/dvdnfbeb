@@ -12,23 +12,35 @@ export const CARD_H = 2.7;
 export const SPACING = 3.4;
 export const Z0 = -10;
 export const cardZ = (i) => Z0 - i * SPACING;
+const GLASS = 0.12; // thickness of the glass frame
 
 const posterVert = /* glsl */ `
 uniform float uTime, uBend, uHover;
-uniform vec2 uMouse;
+uniform vec2 uMouse, uSize;
 varying vec2 vUv;
 varying vec3 vN;
 varying vec3 vView;
+varying vec3 vWorld;
 void main(){
   vUv = uv;
   vec3 p = position;
   float cx = uv.x - 0.5;
   p.z += cx * cx * uBend * 1.6;
-  float d = distance(uv, uMouse);
-  p.z += sin(d * 22.0 - uTime * 5.0) * 0.014 * uHover * smoothstep(0.5, 0.0, d);
+  vec2 dm = uv - uMouse;
+  float d = length(dm);
+  float t = clamp(1.0 - 2.0 * d, 0.0, 1.0);
+  float s = t * t * (3.0 - 2.0 * t);
+  float w = d * 22.0 - uTime * 5.0;
+  float amp = 0.014 * uHover;
+  p.z += sin(w) * amp * s;
+  // The surface's slope, so light follows the curl and the hover ripple.
+  float dRipple = amp * (22.0 * cos(w) * s - sin(w) * 12.0 * t * (1.0 - t));
+  vec2 slope = (vec2(2.0 * cx * uBend * 1.6, 0.0) + dRipple * dm / max(d, 1e-4)) / uSize;
+  vec3 n = normalize(vec3(-slope, 1.0));
   vec4 wp = modelMatrix * vec4(p, 1.0);
+  vWorld = wp.xyz;
   vView = normalize(cameraPosition - wp.xyz);
-  vN = normalize(mat3(modelMatrix) * normal);
+  vN = normalize(mat3(modelMatrix) * n);
   gl_Position = projectionMatrix * viewMatrix * wp;
 }
 `;
@@ -36,12 +48,13 @@ void main(){
 const posterFrag = /* glsl */ `
 uniform sampler2D uMap;
 uniform float uImgAspect, uPlaneAspect;
-uniform float uTime, uFocus, uReveal, uGlitch, uHover, uDim, uFade, uSheen, uGain;
-uniform vec3 uTint, uFog;
+uniform float uTime, uFocus, uReveal, uGlitch, uHover, uDim, uFade, uSheen, uGain, uLit, uSpec;
+uniform vec3 uTint, uFog, uLightPos, uLightColor;
 uniform vec2 uMouse;
 varying vec2 vUv;
 varying vec3 vN;
 varying vec3 vView;
+varying vec3 vWorld;
 ${NOISE}
 vec2 cover(vec2 uv){
   vec2 s = vec2(1.0);
@@ -72,8 +85,18 @@ void main(){
   vec3 asleep = mix(vec3(lum), col, 0.4) * 0.42;
   col = mix(asleep, col, 0.25 + 0.75 * uFocus);
 
+  // Key light: a soft wrap-around diffuse and a glossy highlight that slides
+  // across the card as it turns, curls or ripples.
+  vec3 N = normalize(vN);
+  vec3 V = normalize(vView);
+  vec3 L = normalize(uLightPos - vWorld);
+  float wrap = clamp((dot(N, L) + 0.55) / 1.55, 0.0, 1.0);
+  col *= mix(1.0, mix(0.58, 1.12, wrap), uLit);
+  float spec = pow(max(dot(N, normalize(L + V)), 0.0), 140.0);
+  col += mix(vec3(1.0, 0.97, 0.92), uLightColor, 0.35) * spec * uSpec * (0.3 + 0.7 * uFocus);
+
   // Holographic sheen, strongest at grazing angles and under the pointer
-  float fres = pow(1.0 - abs(dot(normalize(vN), normalize(vView))), 2.0);
+  float fres = pow(1.0 - abs(dot(N, V)), 2.0);
   float band = sin((vUv.x * 0.7 + vUv.y) * 5.0 + uMouse.x * 3.0 - uTime * 0.5);
   vec3 irid = 0.5 + 0.5 * cos(6.2831 * (vec3(0.0, 0.33, 0.67) + band * 0.25 + fres));
   col += irid * (0.03 + fres * 0.4) * (0.35 + uHover * 0.65) * uFocus * uSheen;
@@ -101,7 +124,7 @@ void main(){
 const haloVert = /* glsl */ `varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`;
 
 export class Deck {
-  constructor({ films, posters, manager, envMap, pixelRatio, mobile }) {
+  constructor({ films, posters, manager, envMap, pixelRatio, mobile, light }) {
     this.group = new THREE.Group();
     this.films = films;
     this.mobile = mobile;
@@ -117,7 +140,8 @@ export class Deck {
     // loading manager so the intro waits for them.
     this.loader = new THREE.TextureLoader().setCrossOrigin('anonymous');
     this.managedLoader = new THREE.TextureLoader(manager).setCrossOrigin('anonymous');
-    const frameGeo = new RoundedBoxGeometry(CARD_W + 0.12, CARD_H + 0.12, 0.05, 3, 0.05);
+    // A slab of glass: thick enough for its edges to catch the light when a card turns.
+    const frameGeo = new RoundedBoxGeometry(CARD_W + 0.12, CARD_H + 0.12, GLASS, 4, 0.05);
     const planeGeo = new THREE.PlaneGeometry(CARD_W, CARD_H, 24, 36);
     const backGeo = new THREE.PlaneGeometry(CARD_W, CARD_H, 1, 1);
     const haloGeo = new THREE.PlaneGeometry(CARD_W * 2.4, CARD_H * 1.9);
@@ -136,6 +160,9 @@ export class Deck {
         uFog: { value: this.fog },
         uMouse: { value: new THREE.Vector2(0.5, 0.5) },
         uPlaneAspect: { value: CARD_W / CARD_H },
+        uSize: { value: new THREE.Vector2(CARD_W, CARD_H) },
+        uLightPos: { value: light ? light.position : new THREE.Vector3(2, 2, 4) },
+        uLightColor: { value: light ? light.color : new THREE.Color('#ffffff') },
       };
       const frontU = {
         ...shared,
@@ -144,6 +171,8 @@ export class Deck {
         uBend: { value: 0 },
         uSheen: { value: 1 },
         uGain: { value: 0.92 },
+        uLit: { value: 1 },
+        uSpec: { value: 0.32 },
       };
       const backU = {
         ...shared,
@@ -154,15 +183,17 @@ export class Deck {
         uGlitch: { value: 0 },
         uSheen: { value: 0.35 },
         uGain: { value: 0.74 },
+        uLit: { value: 0.8 },
+        uSpec: { value: 0.1 },
       };
       const frontMat = new THREE.ShaderMaterial({ uniforms: frontU, vertexShader: posterVert, fragmentShader: posterFrag });
       const backMat = new THREE.ShaderMaterial({ uniforms: backU, vertexShader: posterVert, fragmentShader: posterFrag });
 
       const front = new THREE.Mesh(planeGeo, frontMat);
-      front.position.z = 0.027;
+      front.position.z = GLASS / 2 + 0.004;
       const back = new THREE.Mesh(backGeo, backMat);
       back.rotation.y = Math.PI;
-      back.position.z = -0.027;
+      back.position.z = -GLASS / 2 - 0.004;
 
       const frameMat = new THREE.MeshPhysicalMaterial({
         color: new THREE.Color('#141a4a').lerp(tint.clone(), 0.12),
@@ -173,6 +204,9 @@ export class Deck {
         iridescence: 1,
         iridescenceIOR: 1.5,
         iridescenceThicknessRange: [180, 720],
+        sheen: 1,
+        sheenRoughness: 0.32,
+        sheenColor: tint.clone().lerp(new THREE.Color('#ffffff'), 0.35),
         envMap,
         envMapIntensity: 1.3,
         transparent: true,
@@ -376,7 +410,9 @@ export class Deck {
     return Math.abs(k) % 2 === 1;
   }
 
-  update({ p, time, dt, camera, mouse, velocity, layout }) {
+  // anchor: where the camera would be without the dolly zoom; the open card is
+  // placed relative to it so it holds still while the lens changes.
+  update({ p, time, dt, camera, anchor = camera.position, mouse, velocity, layout }) {
     const d = this.detail;
     d.t = damp(d.t, d.open ? 1 : 0, 4.2, dt);
     if (!d.open && d.t < 0.002) d.index = -1;
@@ -411,7 +447,7 @@ export class Deck {
       const isDetail = d.index === c.i;
       if (isDetail) {
         // Fly the card in front of the camera and turn it over.
-        const target = new THREE.Vector3(camera.position.x, camera.position.y + layout.detailY, camera.position.z - layout.detailDist);
+        const target = new THREE.Vector3(anchor.x, anchor.y + layout.detailY, anchor.z - layout.detailDist);
         target.sub(c.holder.position); // the deck group sits at the origin, unrotated
         pv.position.lerp(target, dt01);
         ry = lerp(ry, d.rotY, dt01);
@@ -436,7 +472,8 @@ export class Deck {
       sh.uFade.value = isDetail ? 1 : fade;
       c.frontU.uGlitch.value = c.glitch * (0.5 + 0.5 * Math.sin(time * 60));
       c.frontU.uBend.value = isDetail ? 0 : bend * f;
-      c.frame.material.opacity = isDetail ? 0.96 : c.reveal * 0.96 * (1 - dt01 * 0.75);
+      c.frame.material.opacity = isDetail ? 0.96 : c.reveal * 0.96 * (1 - dt01 * 0.75) * (0.25 + 0.75 * fade);
+      c.frame.material.envMapIntensity = 1.3 * (isDetail ? 1 : fade);
       c.haloU.uAmount.value = (0.2 + 0.4 * f + 0.3 * c.hover) * c.reveal * (isDetail ? 0.5 : 1 - dt01 * 0.9);
       c.holder.visible = c.reveal > 0.01 || isDetail;
       c.back.visible = c.backReady;
